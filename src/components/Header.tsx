@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
-import { Shield, Lock, Unlock, Search, Menu, X, Check, AlertCircle, BookOpen } from "lucide-react";
+import { Shield, Lock, Unlock, Search, Menu, X, Check, AlertCircle, BookOpen, Instagram } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
+import { CIVIC_SHIELD_INSTAGRAM_HANDLE, CIVIC_SHIELD_INSTAGRAM_URL } from "../data/communityImpactData";
 
 interface HeaderProps {
   isAdminMode: boolean;
@@ -288,6 +289,18 @@ export default function Header({
               </kbd>
             </button>
 
+            {/* Official Instagram Link */}
+            <a
+              href={CIVIC_SHIELD_INSTAGRAM_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="p-2 rounded-lg bg-[#00183b] border border-pink-500/30 text-pink-300 hover:text-white hover:bg-gradient-to-tr hover:from-pink-600 hover:to-amber-500 hover:border-transparent transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400"
+              title={`Follow ${CIVIC_SHIELD_INSTAGRAM_HANDLE} on Instagram`}
+              aria-label={`Follow ${CIVIC_SHIELD_INSTAGRAM_HANDLE} on Instagram`}
+            >
+              <Instagram className="w-4 h-4" />
+            </a>
+
             {/* Admin Mode Toggle Lock */}
             <button
               onClick={handleToggleClick}
@@ -367,6 +380,17 @@ export default function Header({
                     <span>Handbook</span>
                   </button>
                 )}
+
+                <a
+                  href={CIVIC_SHIELD_INSTAGRAM_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="py-2 px-3 rounded-lg bg-gradient-to-r from-pink-600/80 to-amber-500/80 text-white text-xs font-mono font-bold flex items-center justify-center gap-1.5"
+                  aria-label={`Follow ${CIVIC_SHIELD_INSTAGRAM_HANDLE} on Instagram`}
+                >
+                  <Instagram className="w-3.5 h-3.5" />
+                  <span>Instagram</span>
+                </a>
               </div>
             </motion.div>
           )}

@@ -40,19 +40,66 @@ export interface LayoutBlock {
   };
 }
 
+export interface BlogCommentReply {
+  author: string;
+  role?: string;
+  text: string;
+  date: string;
+}
+
+export interface BlogComment {
+  id: string;
+  author: string;
+  text: string;
+  date: string;
+  location?: string;
+  role?: string;
+  likes?: number;
+  verified?: boolean;
+  reply?: BlogCommentReply;
+}
+
 export interface BlogPost {
   id: string;
   title: string;
   content: string;
   date: string;
   author: string;
+  authorRole?: string;
+  category?: string;
+  tags?: string[];
   imageUrl?: string;
-  comments: Array<{
-    id: string;
-    author: string;
-    text: string;
-    date: string;
-  }>;
+  views?: number;
+  likes?: number;
+  shares?: number;
+  bookmarks?: number;
+  featured?: boolean;
+  comments: BlogComment[];
+}
+
+export interface ImpactStory {
+  id: string;
+  name: string;
+  city: string;
+  role: string;
+  category:
+    | "Roadside Stop"
+    | "Zero FIR"
+    | "RTI Victory"
+    | "Digital Privacy"
+    | "Consumer Dispute"
+    | "Tenant Rights"
+    | "Women's Safety"
+    | "Pro-Se Filing"
+    | "Platform Feedback";
+  outcomeTitle: string;
+  story: string;
+  helpRating: number;
+  date: string;
+  lawUsed?: string;
+  amountSaved?: string;
+  helpfulCount?: number;
+  verified?: boolean;
 }
 
 export interface EvidenceItem {
@@ -156,6 +203,14 @@ export interface VisitorMetrics {
   consultationsGiven: number;
   pagesRead?: number;
   reviewsCount?: number;
+  blogReads?: number;
+  communityComments?: number;
+  storiesShared?: number;
+  challansResolved?: number;
+  rtisFiled?: number;
+  firsAssisted?: number;
+  avgHelpfulness?: number;
+  legalFeesSavedInr?: number;
   lastUpdated?: number;
 }
 
@@ -165,6 +220,7 @@ export interface CivicShieldData {
   evidence: EvidenceItem[];
   caseFiles?: CaseFile[];
   bookReviews?: BookReview[];
+  impactStories?: ImpactStory[];
   masterPasscode?: string;
   questions: AnonymousQuestion[];
   subscribers: NewsletterSub[];

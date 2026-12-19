@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Twitter, Facebook, Linkedin, Mail, Link, Check, Instagram } from "lucide-react";
+import { CIVIC_SHIELD_INSTAGRAM_HANDLE, CIVIC_SHIELD_INSTAGRAM_URL } from "../data/communityImpactData";
 
 interface SocialShareProps {
   title: string;
@@ -40,7 +41,7 @@ export default function SocialShare({ title, text = "", shareUrl, inline = false
     {
       name: "Instagram",
       icon: <Instagram className="w-3.5 h-3.5" />,
-      url: "https://www.instagram.com/",
+      url: CIVIC_SHIELD_INSTAGRAM_URL,
       color: "hover:bg-pink-500/10 hover:text-pink-400 border-pink-500/20",
       customClick: true,
     },
@@ -73,7 +74,7 @@ export default function SocialShare({ title, text = "", shareUrl, inline = false
         setInstaNotification(false);
       }, 3500);
       try {
-        window.open("https://www.instagram.com/", "_blank", "referrerpolicy=no-referrer");
+        window.open(CIVIC_SHIELD_INSTAGRAM_URL, "_blank", "noopener,noreferrer");
       } catch (openErr) {
         console.warn("Failed to open window, probably blocked by sandbox:", openErr);
       }
@@ -95,7 +96,7 @@ export default function SocialShare({ title, text = "", shareUrl, inline = false
             rel="noopener noreferrer"
             referrerPolicy="no-referrer"
             className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full border border-gray-100/10 bg-[#001233]/40 flex items-center justify-center text-gray-300 transition-all ${link.color}`}
-            title={link.name === "Instagram" ? "Copy link and open Instagram" : `Share on ${link.name}`}
+            title={link.name === "Instagram" ? `Copy link and visit ${CIVIC_SHIELD_INSTAGRAM_HANDLE}` : `Share on ${link.name}`}
           >
             {link.icon}
           </a>
@@ -133,7 +134,7 @@ export default function SocialShare({ title, text = "", shareUrl, inline = false
             rel="noopener noreferrer"
             referrerPolicy="no-referrer"
             className={`w-7 h-7 rounded-sm border bg-[#001a4d] flex items-center justify-center text-gray-300 transition-all ${link.color}`}
-            title={link.name === "Instagram" ? "Copy link and open Instagram" : `Share on ${link.name}`}
+            title={link.name === "Instagram" ? `Copy link and visit ${CIVIC_SHIELD_INSTAGRAM_HANDLE}` : `Share on ${link.name}`}
           >
             {link.icon}
           </a>

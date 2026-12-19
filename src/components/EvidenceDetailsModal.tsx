@@ -15,9 +15,10 @@ interface EvidenceDetailsModalProps {
   item: EvidenceItem | null;
   isOpen: boolean;
   onClose: () => void;
+  onTrackDownload?: (item: EvidenceItem) => void;
 }
 
-export default function EvidenceDetailsModal({ item, isOpen, onClose }: EvidenceDetailsModalProps) {
+export default function EvidenceDetailsModal({ item, isOpen, onClose, onTrackDownload }: EvidenceDetailsModalProps) {
   const [activeTab, setActiveTab] = useState<"preview" | "integrity" | "citations">("preview");
   const [cryptographicStatus, setCryptographicStatus] = useState<"pending" | "scanning" | "verified">("pending");
   const [verifiedRating, setVerifiedRating] = useState<number>(100);
@@ -248,8 +249,28 @@ export default function EvidenceDetailsModal({ item, isOpen, onClose }: Evidence
                       />
                     )}
                   </div>
+                ) : item.fileUrl && item.fileUrl.toLowerCase().endsWith(".pdf") ? (
+                  /* Actual embedded PDF preview */
+                  <div className="w-full h-full min-h-[420px] max-h-[540px] flex flex-col rounded-sm border border-[#d4af37]/35 bg-[#000d20] overflow-hidden shadow-[0_0_25px_rgba(212,175,55,0.18)]">
+                    <div className="px-3 py-2 bg-[#001233] border-b border-[#d4af37]/20 flex items-center justify-between gap-2 text-[10px] font-mono">
+                      <span className="text-[#ffd754] font-bold truncate">{item.fileName}</span>
+                      <a
+                        href={item.fileUrl}
+                        download={item.fileName}
+                        onClick={() => onTrackDownload?.(item)}
+                        className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-sm bg-[#d4af37] text-[#001233] font-bold uppercase tracking-wider hover:bg-[#ffd754] transition-colors"
+                      >
+                        <Download className="w-3 h-3" /> Save PDF
+                      </a>
+                    </div>
+                    <iframe
+                      src={`${item.fileUrl}#toolbar=1&navpanes=0`}
+                      title={item.title}
+                      className="w-full flex-1 min-h-[380px] bg-white border-none"
+                    />
+                  </div>
                 ) : (
-                  /* stylized document mock layout mimicking high fidelity parchment book */
+                  /* stylized document preview layout for CSV/templates */
                   <motion.div 
                     style={{ transformOrigin: "bottom center" }}
                     animate={pageFlipTrigger ? { 
@@ -363,15 +384,16 @@ export default function EvidenceDetailsModal({ item, isOpen, onClose }: Evidence
                     className="flex-1 sm:flex-initial px-3.5 py-2 sm:py-1.5 bg-[#00f0ff]/10 hover:bg-[#00f0ff] text-[#00f0ff] hover:text-[#000d26] font-mono font-extrabold uppercase tracking-widest text-[9px] rounded-sm border border-[#00f0ff]/30 transition-all flex items-center justify-center gap-1.5 min-h-[44px] sm:min-h-0"
                     referrerPolicy="no-referrer"
                   >
-                    <ExternalLink className="w-3 h-3" /> Raw Database File
+                    <ExternalLink className="w-3 h-3" /> Open File
                   </a>
                   <a
                     href={item.fileUrl}
-                    download
-                    className="flex-1 sm:flex-initial px-3.5 py-2 sm:py-1.5 bg-[#d4af37]/15 hover:bg-[#d4af37] text-[#ffd754] hover:text-[#000d26] font-mono font-extrabold uppercase tracking-widest text-[9px] rounded-sm border border-[#d4af37]/30 transition-all flex items-center justify-center gap-1.5 min-h-[44px] sm:min-h-0"
+                    download={item.fileName}
+                    onClick={() => onTrackDownload?.(item)}
+                    className="flex-1 sm:flex-initial px-3.5 py-2 sm:py-1.5 bg-[#d4af37]/20 hover:bg-[#d4af37] text-[#ffd754] hover:text-[#000d26] font-mono font-extrabold uppercase tracking-widest text-[9px] rounded-sm border border-[#d4af37]/45 transition-all flex items-center justify-center gap-1.5 min-h-[44px] sm:min-h-0"
                     referrerPolicy="no-referrer"
                   >
-                    <Download className="w-3 h-3" /> Raw Download
+                    <Download className="w-3 h-3" /> Download {item.fileName ? item.fileName.split(".").pop()?.toUpperCase() : "File"}
                   </a>
                 </div>
               </div>

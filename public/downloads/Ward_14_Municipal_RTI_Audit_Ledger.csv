@@ -1,0 +1,6 @@
+Entry_ID,RTI_Filing_Date,Department,Subject_Matter,Postal_Tracking_No,Fee_Paid_INR,Delivery_Date,Statutory_30_Day_Due_Date,PIO_Reply_Date,Status,First_Appeal_Date,Penalty_Exposure_INR,Key_Outcome_Notes
+RTI-001,2026-06-02,Municipal Corp - Engineering,Ward 14 resurfacing tender & bill of quantities,EM492810234IN,10,2026-06-04,2026-07-04,2026-06-29,Completed,,0,Received certified work order & contractor name; patching completed in 18 days
+RTI-002,2026-06-15,Municipal Corp - Water Works,Quarterly chlorine & potability test logs (Sector 3),EM492810519IN,10,2026-06-17,2026-07-17,2026-07-24,First Appeal Filed,2026-07-20,1750,Copies obtained free of cost u/s 7(6) after 7-day delay; filter tank cleaned
+RTI-003,2026-07-10,Public Works Dept (PWD),LED streetlight AMC contract & fault log,EM492811044IN,10,2026-07-13,2026-08-12,2026-08-08,Completed,,0,22 dark poles identified and repaired before monsoon peak
+RTI-004,2026-08-03,Traffic Police HQ,Signal camera calibration & e-challan signage audit,EM492811772IN,10,2026-08-05,2026-09-04,,In Review,2026-09-06,0,First appeal submitted for missing annexure calibration sheets
+RTI-005,YYYY-MM-DD,[Enter Department],[Describe specific certified record requested],[Tracking No.],10,YYYY-MM-DD,YYYY-MM-DD,,Template Draft,,,Duplicate this row to track your own neighborhood RTI audit

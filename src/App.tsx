@@ -2,9 +2,10 @@ import React, { useState, useEffect } from "react";
 import { 
   ShieldCheck, AlertCircle, Edit3, Save, Plus, ArrowUpRight, Scale, Trees, Coins, 
   Sparkles, ShieldAlert, Landmark, Info, FileDown, ExternalLink, HelpCircle, BookOpen,
-  Compass, Shield, FolderLock, Newspaper, FileText
+  Compass, Shield, FolderLock, Newspaper, FileText, Instagram
 } from "lucide-react";
-import { CivicShieldData, LayoutBlock, BlogPost, EvidenceItem, AnonymousQuestion, NewsletterSub, Statute, VisitorMetrics } from "./types";
+import { CivicShieldData, LayoutBlock, BlogPost, EvidenceItem, AnonymousQuestion, NewsletterSub, Statute, VisitorMetrics, ImpactStory } from "./types";
+import { CIVIC_SHIELD_INSTAGRAM_HANDLE, CIVIC_SHIELD_INSTAGRAM_URL } from "./data/communityImpactData";
 import { AnimatePresence, motion } from "motion/react";
 
 import Header from "./components/Header";
@@ -545,31 +546,229 @@ export default function App() {
   };
 
   // Update blog comments list
-  const handleAddComment = async (postId: string, name: string, commentText: string) => {
+  const handleAddComment = async (postId: string, name: string, commentText: string, location?: string) => {
     if (!data) return null;
     try {
       const res = await fetch(`/api/blog/${postId}/comment`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ author: name, text: commentText })
+        body: JSON.stringify({ author: name, text: commentText, location })
       });
       if (!res.ok) throw new Error("Failed to post comment");
       const commentObj = await res.json();
 
-      const updatedPosts = data.posts.map(p => {
-        if (p.id === postId) {
-          return { ...p, comments: [...p.comments, commentObj] };
-        }
-        return p;
+      setData(prev => {
+        if (!prev) return prev;
+        const updatedPosts = prev.posts.map(p =>
+          p.id === postId ? { ...p, comments: [...p.comments, commentObj] } : p
+        );
+        return {
+          ...prev,
+          posts: updatedPosts,
+          visitorStats: prev.visitorStats
+            ? {
+                ...prev.visitorStats,
+                communityComments: (prev.visitorStats.communityComments || 0) + 1
+              }
+            : prev.visitorStats
+        };
       });
-
-      setData({ ...data, posts: updatedPosts });
       return commentObj;
     } catch (err: any) {
       console.error(err);
       setErrorNotice(err.message);
       return null;
     }
+  };
+
+  // Track blog post view
+  const handleTrackPostView = async (postId: string) => {
+    try {
+      const res = await fetch(`/api/blog/${postId}/view`, { method: "POST" });
+      if (!res.ok) return null;
+      const result = await res.json();
+      setData(prev => {
+        if (!prev) return prev;
+        return {
+          ...prev,
+          posts: prev.posts.map(p => (p.id === postId ? { ...p, views: result.views } : p)),
+          visitorStats: prev.visitorStats
+            ? { ...prev.visitorStats, blogReads: (prev.visitorStats.blogReads || 0) + 1 }
+            : prev.visitorStats
+        };
+      });
+      return result;
+    } catch (err) {
+      console.error(err);
+      return null;
+    }
+  };
+
+  // Toggle blog post like
+  const handleTogglePostLike = async (postId: string, delta: 1 | -1) => {
+    try {
+      const res = await fetch(`/api/blog/${postId}/like`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ delta })
+      });
+      if (!res.ok) return null;
+      const result = await res.json();
+      setData(prev => {
+        if (!prev) return prev;
+        return {
+          ...prev,
+          posts: prev.posts.map(p => (p.id === postId ? { ...p, likes: result.likes } : p))
+        };
+      });
+      return result;
+    } catch (err) {
+      console.error(err);
+      return null;
+    }
+  };
+
+  // Toggle comment helpful like
+  const handleToggleCommentLike = async (postId: string, commentId: string, delta: 1 | -1) => {
+    try {
+      const res = await fetch(`/api/blog/${postId}/comment/${commentId}/like`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ delta })
+      });
+      if (!res.ok) return null;
+      const result = await res.json();
+      setData(prev => {
+        if (!prev) return prev;
+        return {
+          ...prev,
+          posts: prev.posts.map(p =>
+            p.id === postId
+              ? {
+                  ...p,
+                  comments: p.comments.map(c =>
+                    c.id === commentId ? { ...c, likes: result.likes } : c
+                  )
+                }
+              : p
+          )
+        };
+      });
+      return result;
+    } catch (err) {
+      console.error(err);
+      return null;
+    }
+  };
+
+  // Submit citizen impact story / feedback
+  const handleAddImpactStory = async (
+    payload: Omit<ImpactStory, "id" | "date" | "helpfulCount" | "verified">
+  ): Promise<ImpactStory | null> => {
+    try {
+      const res = await fetch("/api/impact-stories", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) throw new Error("Failed to submit impact story");
+      const created: ImpactStory = await res.json();
+      setData(prev => {
+        if (!prev) return prev;
+        const nextStories = [created, ...(prev.impactStories || [])];
+        const totalRating = nextStories.reduce((acc, s) => acc + (s.helpRating || 5), 0);
+        return {
+          ...prev,
+          impactStories: nextStories,
+          visitorStats: prev.visitorStats
+            ? {
+                ...prev.visitorStats,
+                storiesShared: nextStories.length,
+                avgHelpfulness: Number((totalRating / nextStories.length).toFixed(1))
+              }
+            : prev.visitorStats
+        };
+      });
+      return created;
+    } catch (err: any) {
+      console.error(err);
+      setErrorNotice(err.message);
+      return null;
+    }
+  };
+
+  // Toggle helpful vote on an impact story
+  const handleHelpfulStory = async (storyId: string, delta: 1 | -1) => {
+    try {
+      const res = await fetch(`/api/impact-stories/${storyId}/helpful`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ delta })
+      });
+      if (!res.ok) return;
+      const result = await res.json();
+      setData(prev => {
+        if (!prev) return prev;
+        return {
+          ...prev,
+          impactStories: (prev.impactStories || []).map(s =>
+            s.id === storyId ? { ...s, helpfulCount: result.helpfulCount } : s
+          )
+        };
+      });
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  // Delete impact story (admin)
+  const handleDeleteImpactStory = async (storyId: string) => {
+    try {
+      const res = await fetch(`/api/impact-stories/${storyId}`, { method: "DELETE" });
+      if (!res.ok) throw new Error("Could not delete story");
+      setData(prev => {
+        if (!prev) return prev;
+        const nextStories = (prev.impactStories || []).filter(s => s.id !== storyId);
+        return {
+          ...prev,
+          impactStories: nextStories,
+          visitorStats: prev.visitorStats
+            ? { ...prev.visitorStats, storiesShared: nextStories.length }
+            : prev.visitorStats
+        };
+      });
+    } catch (err: any) {
+      console.error(err);
+      setErrorNotice(err.message);
+    }
+  };
+
+  // Track real document / handbook download count
+  const handleTrackDownload = (item: EvidenceItem) => {
+    fetch("/api/track-download", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: item.id, type: item.type })
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((result) => {
+        if (!result) return;
+        setData((prev) =>
+          prev
+            ? {
+                ...prev,
+                visitorStats: prev.visitorStats
+                  ? {
+                      ...prev.visitorStats,
+                      handbookDownloads: result.handbookDownloads,
+                      templatesDeployed: result.templatesDeployed
+                    }
+                  : prev.visitorStats
+              }
+            : prev
+        );
+      })
+      .catch(() => {});
   };
 
   // Delete Blog post
@@ -1225,6 +1424,7 @@ export default function App() {
                     onDeleteEvidence={handleDeleteEvidence}
                     onApproveEvidence={handleApproveEvidence}
                     onRejectEvidence={handleRejectEvidence}
+                    onTrackDownload={handleTrackDownload}
                     accentColor={accentColor}
                   />
                 )
@@ -1244,6 +1444,9 @@ export default function App() {
                     posts={data?.posts || []}
                     onAddComment={handleAddComment}
                     onDeleteComment={handleDeleteComment}
+                    onTogglePostLike={handleTogglePostLike}
+                    onTrackPostView={handleTrackPostView}
+                    onToggleCommentLike={handleToggleCommentLike}
                     isAdmin={isAdminMode}
                     onDeletePost={handleDeletePost}
                   />
@@ -1350,6 +1553,9 @@ export default function App() {
         data={data}
         isAdmin={isAdminMode}
         onUpdateStats={handleUpdateVisitorStats}
+        onAddImpactStory={handleAddImpactStory}
+        onHelpfulStory={handleHelpfulStory}
+        onDeleteImpactStory={handleDeleteImpactStory}
         accentColor={accentColor}
       />
 
@@ -1385,6 +1591,15 @@ export default function App() {
             >
               <Sparkles className="w-3 h-3 text-[#d4af37]" /> Replay Cinematic Intro
             </button>
+            <span className="hidden lg:inline">•</span>
+            <a
+              href={CIVIC_SHIELD_INSTAGRAM_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-pink-300 hover:text-white transition-colors uppercase tracking-widest font-bold"
+            >
+              <Instagram className="w-3.5 h-3.5 text-pink-400" /> {CIVIC_SHIELD_INSTAGRAM_HANDLE}
+            </a>
             <span className="hidden lg:inline">•</span>
             <span>SECURE ENCRYPTED SERVERS</span>
             <span className="hidden md:inline">•</span>

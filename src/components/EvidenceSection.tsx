@@ -195,6 +195,7 @@ interface EvidenceSectionProps {
   onDeleteEvidence: (id: string) => Promise<void>;
   onApproveEvidence?: (id: string) => Promise<void>;
   onRejectEvidence?: (id: string) => Promise<void>;
+  onTrackDownload?: (item: EvidenceItem) => void;
   accentColor: string;
 }
 
@@ -204,10 +205,11 @@ export default function EvidenceSection({
   onDeleteEvidence, 
   onApproveEvidence,
   onRejectEvidence,
+  onTrackDownload,
   accentColor 
 }: EvidenceSectionProps) {
   // Vault Chambers: "matrix" (Instant Rights Matrix) vs "locker" (Evidence Files) vs "scenarios" (Emergency Tactical Action)
-  const [activeChamber, setActiveChamber] = useState<'matrix' | 'locker' | 'scenarios'>('matrix');
+  const [activeChamber, setActiveChamber] = useState<'matrix' | 'locker' | 'scenarios'>('locker');
   
   // Rights Filters
   const [rightsCategory, setRightsCategory] = useState<string>('all');
@@ -425,7 +427,7 @@ export default function EvidenceSection({
               >
                 <div className="flex items-center gap-2">
                   <FolderOpen className="w-4 h-4 shrink-0" />
-                  <span className="font-mono text-xs uppercase tracking-wider">Chamber II: File Locker</span>
+                  <span className="font-mono text-xs uppercase tracking-wider">Chamber II: Downloads ({evidence.filter(e => e.status !== 'rejected' && (isAdmin || e.status !== 'pending')).length})</span>
                 </div>
                 <span className="text-[10px] font-mono opacity-80 font-black">02</span>
               </button>
@@ -654,7 +656,7 @@ export default function EvidenceSection({
                 
                 {/* Type Filters */}
                 <div className="flex flex-wrap items-center gap-2">
-                  {(['all', 'pdf', 'video', 'spreadsheet'] as const).map(filter => (
+                  {(['all', 'pdf', 'spreadsheet', 'video'] as const).map(filter => (
                     <button
                       key={filter}
                       onClick={() => setActiveDocFilter(filter)}
@@ -664,7 +666,7 @@ export default function EvidenceSection({
                           : 'bg-[#001738] text-gray-300 hover:text-[#ffd754] hover:bg-[#002456] border border-[#d4af37]/20'
                       }`}
                     >
-                      {filter === 'all' ? 'All Records' : filter.toUpperCase() + 's'}
+                      {filter === 'all' ? 'All Files' : filter === 'pdf' ? 'PDF Guides' : filter === 'spreadsheet' ? 'CSV Trackers' : 'Videos'}
                     </button>
                   ))}
                 </div>
@@ -721,6 +723,11 @@ export default function EvidenceSection({
                         <p className="text-xs text-gray-300 leading-relaxed font-light mt-1.5">
                           {item.description}
                         </p>
+                        {item.fileName && (
+                          <p className="text-[10px] text-[#ffd754]/90 font-mono mt-2 truncate" title={item.fileName}>
+                            File: <span className="text-sky-300">{item.fileName}</span>
+                          </p>
+                        )}
                         {item.submittedBy && (
                           <p className="text-[10px] text-gray-400 font-mono mt-1">
                             Contributor: <span className="text-gray-300">{item.submittedBy}</span>
@@ -766,10 +773,20 @@ export default function EvidenceSection({
                       <div className="flex items-center gap-2">
                         <button
                           onClick={() => setSelectedDetailsItem(item)}
-                          className="flex-1 py-2 px-3 rounded-sm bg-[#d4af37]/15 border border-[#d4af37]/40 text-[#ffd754] hover:bg-[#d4af37] hover:text-[#001233] text-xs font-mono font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                          className="flex-1 py-2 px-3 rounded-sm bg-[#001a4d] border border-[#d4af37]/35 text-white hover:border-[#ffd754] hover:text-[#ffd754] text-[11px] font-mono font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all cursor-pointer"
                         >
-                          <Eye className="w-3.5 h-3.5" /> Unseal & Inspect
+                          <Eye className="w-3.5 h-3.5" /> Preview
                         </button>
+
+                        <a
+                          href={item.fileUrl}
+                          download={item.fileName}
+                          onClick={() => onTrackDownload?.(item)}
+                          className="flex-1 py-2 px-3 rounded-sm bg-[#d4af37] hover:bg-[#ffd754] text-[#001233] text-[11px] font-mono font-black uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-sm"
+                          title={`Download ${item.fileName}`}
+                        >
+                          <Download className="w-3.5 h-3.5" /> Download
+                        </a>
 
                         {isAdmin && (
                           <button
@@ -919,6 +936,7 @@ export default function EvidenceSection({
           item={selectedDetailsItem}
           isOpen={true}
           onClose={() => setSelectedDetailsItem(null)}
+          onTrackDownload={onTrackDownload}
         />
       )}
     </section>

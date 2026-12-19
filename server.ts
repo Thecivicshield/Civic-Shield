@@ -5,9 +5,21 @@ import { createServer as createViteServer } from "vite";
 import { GoogleGenAI } from "@google/genai";
 import { initializeApp } from "firebase/app";
 import { initializeFirestore, doc, setDoc, getDoc, Firestore, setLogLevel } from "firebase/firestore";
-import { CivicShieldData, BlogPost, EvidenceItem, AnonymousQuestion, NewsletterSub, LayoutBlock, NotificationLog, BookReview, CaseFile } from "./src/types";
+import { CivicShieldData, BlogPost, EvidenceItem, AnonymousQuestion, NewsletterSub, LayoutBlock, NotificationLog, BookReview, CaseFile, ImpactStory } from "./src/types";
 import { getAutonomousLegalResponse } from "./src/utils/legalAdvisor";
 import { initialData as baseInitialData } from "./src/data/initialData";
+import {
+  SEED_BLOG_POSTS,
+  SEED_IMPACT_STORIES,
+  SEED_BOOK_REVIEWS,
+  SEED_SOCIAL_FEED,
+  SEED_EVIDENCE_ITEMS,
+  SEED_CASE_FILES,
+  ENRICHED_VISITOR_STATS,
+  CIVIC_SHIELD_INSTAGRAM_HANDLE,
+  CIVIC_SHIELD_INSTAGRAM_URL,
+  CIVIC_SHIELD_INSTAGRAM_EMBED_URL
+} from "./src/data/communityImpactData";
 
 const app = express();
 const PORT = 3000;
@@ -61,7 +73,8 @@ try {
   });
 
   firestore = initializeFirestore(firebaseApp, {
-    experimentalForceLongPolling: true
+    experimentalForceLongPolling: true,
+    ignoreUndefinedProperties: true
   }, firebaseConfig.firestoreDatabaseId);
   console.log("Firestore client SDK successfully initialized on database (Long Polling): " + (firebaseConfig.firestoreDatabaseId || "(default)"));
 } catch (error) {
@@ -120,6 +133,11 @@ function loadData(): CivicShieldData {
   return baseInitialData;
 }
 
+// Deeply remove undefined properties so Firestore setDoc() never rejects payloads
+function sanitizeForFirestore<T>(value: T): T {
+  return JSON.parse(JSON.stringify(value));
+}
+
 // Helper for writing complete persistent data across all targets
 function saveData(newData: CivicShieldData) {
   try {
@@ -159,9 +177,10 @@ function saveData(newData: CivicShieldData) {
     // 3. Automatically sync changes directly to src/data/initialData.ts for redeployment retention
     writeInitialDataTs(newData);
 
-    // 4. Asynchronously persist to Firestore database
+    // 4. Asynchronously persist sanitized snapshot to Firestore database
     if (firestore) {
-      setDoc(doc(firestore, "campaign", "data"), newData)
+      const firestorePayload = sanitizeForFirestore(newData);
+      setDoc(doc(firestore, "campaign", "data"), firestorePayload)
         .then(() => {
           console.log("✓ Successfully persisted updated campaignData to Firestore!");
         })
@@ -174,8 +193,175 @@ function saveData(newData: CivicShieldData) {
   }
 }
 
+// Smart merge helper ensuring enriched blogs, Indian citizen comments, impact stories, reviews, and stats exist without erasing user-created data
+function mergeEnrichedContent(target: CivicShieldData): CivicShieldData {
+  // 1. Merge Blog Posts (keep user posts, add any missing seed posts, enrich sparse legacy post_1/post_2)
+  const existingPosts = Array.isArray(target.posts) ? [...target.posts] : [];
+  for (const seedPost of SEED_BLOG_POSTS) {
+    const idx = existingPosts.findIndex((p) => p.id === seedPost.id);
+    if (idx === -1) {
+      existingPosts.push(seedPost);
+    } else {
+      const current = existingPosts[idx];
+      const existingComments = Array.isArray(current.comments) ? [...current.comments] : [];
+      const existingCommentIds = new Set(existingComments.map((c) => c.id));
+      for (const sc of seedPost.comments) {
+        if (!existingCommentIds.has(sc.id)) {
+          existingComments.push(sc);
+        } else {
+          const ci = existingComments.findIndex((c) => c.id === sc.id);
+          if (ci !== -1 && !existingComments[ci].location) {
+            existingComments[ci] = { ...sc, ...existingComments[ci], location: sc.location, role: sc.role, likes: existingComments[ci].likes ?? sc.likes, verified: existingComments[ci].verified ?? sc.verified };
+          }
+        }
+      }
+      const genericAuthors = ["Legal Defense Coordinator", "Procedural Clinic Lead", "Campaign Team", "Campaign Coordinator"];
+      existingPosts[idx] = {
+        ...seedPost,
+        ...current,
+        author: genericAuthors.includes(current.author) ? seedPost.author : current.author,
+        authorRole: current.authorRole || seedPost.authorRole,
+        category: current.category || seedPost.category,
+        tags: current.tags && current.tags.length > 0 ? current.tags : seedPost.tags,
+        imageUrl: (!current.imageUrl || current.imageUrl.includes("photo-1450133064473") || current.imageUrl.includes("photo-1589829545856")) && seedPost.imageUrl.startsWith("/images/") ? seedPost.imageUrl : (current.imageUrl || seedPost.imageUrl),
+        views: Math.max(current.views || 0, seedPost.views || 0),
+        likes: Math.max(current.likes || 0, seedPost.likes || 0),
+        shares: Math.max(current.shares || 0, seedPost.shares || 0),
+        bookmarks: Math.max(current.bookmarks || 0, seedPost.bookmarks || 0),
+        comments: existingComments
+      };
+    }
+  }
+  existingPosts.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+  target.posts = existingPosts;
+
+  // 2. Merge Impact Stories
+  const existingStories = Array.isArray(target.impactStories) ? [...target.impactStories] : [];
+  const storyIds = new Set(existingStories.map((s) => s.id));
+  for (const ss of SEED_IMPACT_STORIES) {
+    if (!storyIds.has(ss.id)) {
+      existingStories.push(ss);
+    }
+  }
+  existingStories.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+  target.impactStories = existingStories;
+
+  // 3. Merge Book Reviews
+  const existingReviews = Array.isArray(target.bookReviews) ? [...target.bookReviews] : [];
+  const revIds = new Set(existingReviews.map((r) => r.id));
+  for (const sr of SEED_BOOK_REVIEWS) {
+    if (!revIds.has(sr.id)) {
+      existingReviews.push(sr);
+    }
+  }
+  target.bookReviews = existingReviews;
+
+  // 4. Merge Social Feed
+  const existingSocial = Array.isArray(target.socialFeed) ? [...target.socialFeed] : [];
+  const socIds = new Set(existingSocial.map((s) => s.id));
+  for (const ss of SEED_SOCIAL_FEED) {
+    if (!socIds.has(ss.id)) {
+      existingSocial.push(ss);
+    } else {
+      const si = existingSocial.findIndex((s) => s.id === ss.id);
+      if (si !== -1 && (existingSocial[si].likes || 0) < ss.likes) {
+        existingSocial[si] = { ...ss, ...existingSocial[si], likes: ss.likes, shares: ss.shares, comments: ss.comments, content: ss.content, imageUrl: ss.imageUrl || existingSocial[si].imageUrl };
+      }
+    }
+  }
+  target.socialFeed = existingSocial.map((post) =>
+    post.platform === "instagram" && post.handle === "@thecivicshield"
+      ? { ...post, handle: CIVIC_SHIELD_INSTAGRAM_HANDLE }
+      : post
+  );
+
+  // 4b. Merge Real Downloadable Evidence Vault Documents (upgrade legacy Unsplash URLs to real /downloads/* files)
+  const existingEvidence = Array.isArray(target.evidence) ? [...target.evidence] : [];
+  for (const seedEv of SEED_EVIDENCE_ITEMS) {
+    const idx = existingEvidence.findIndex((e) => e.id === seedEv.id);
+    if (idx === -1) {
+      existingEvidence.push(seedEv);
+    } else {
+      const cur = existingEvidence[idx];
+      const isFakeRemote = !cur.fileUrl || cur.fileUrl.includes("images.unsplash.com");
+      if (isFakeRemote || cur.fileUrl.startsWith("/downloads/")) {
+        existingEvidence[idx] = {
+          ...cur,
+          ...seedEv,
+          status: cur.status || "approved"
+        };
+      }
+    }
+  }
+  target.evidence = existingEvidence;
+
+  // 4c. Merge Real Downloadable Case Files
+  const existingCases = Array.isArray(target.caseFiles) ? [...target.caseFiles] : [];
+  for (const seedCf of SEED_CASE_FILES) {
+    const idx = existingCases.findIndex((c) => c.id === seedCf.id);
+    if (idx === -1) {
+      existingCases.push(seedCf);
+    } else {
+      const cur = existingCases[idx];
+      if (!cur.fileUrl || cur.fileUrl.includes("images.unsplash.com")) {
+        existingCases[idx] = { ...cur, ...seedCf };
+      }
+    }
+  }
+  target.caseFiles = existingCases;
+
+  // 5. Upgrade baseline VisitorStats without ever decreasing real counts
+  const curStats = target.visitorStats || ENRICHED_VISITOR_STATS;
+  const totalBlogComments = target.posts.reduce((sum, p) => sum + (p.comments?.length || 0), 0);
+  target.visitorStats = {
+    totalVisitors: Math.max(curStats.totalVisitors || 0, ENRICHED_VISITOR_STATS.totalVisitors),
+    gateEntries: Math.max(curStats.gateEntries || 0, ENRICHED_VISITOR_STATS.gateEntries || 0),
+    chatInteractions: Math.max(curStats.chatInteractions || 0, ENRICHED_VISITOR_STATS.chatInteractions || 0),
+    handbookDownloads: Math.max(curStats.handbookDownloads || 0, ENRICHED_VISITOR_STATS.handbookDownloads),
+    templatesDeployed: Math.max(curStats.templatesDeployed || 0, ENRICHED_VISITOR_STATS.templatesDeployed),
+    districtsEmpowered: Math.max(curStats.districtsEmpowered || 0, ENRICHED_VISITOR_STATS.districtsEmpowered),
+    consultationsGiven: Math.max(curStats.consultationsGiven || 0, ENRICHED_VISITOR_STATS.consultationsGiven),
+    pagesRead: Math.max(curStats.pagesRead || 0, ENRICHED_VISITOR_STATS.pagesRead || 0),
+    reviewsCount: Math.max(curStats.reviewsCount || 0, target.bookReviews.length),
+    blogReads: Math.max(curStats.blogReads || 0, ENRICHED_VISITOR_STATS.blogReads || 0),
+    communityComments: Math.max(curStats.communityComments || 0, ENRICHED_VISITOR_STATS.communityComments || 0, totalBlogComments),
+    storiesShared: Math.max(curStats.storiesShared || 0, target.impactStories.length),
+    challansResolved: Math.max(curStats.challansResolved || 0, ENRICHED_VISITOR_STATS.challansResolved || 0),
+    rtisFiled: Math.max(curStats.rtisFiled || 0, ENRICHED_VISITOR_STATS.rtisFiled || 0),
+    firsAssisted: Math.max(curStats.firsAssisted || 0, ENRICHED_VISITOR_STATS.firsAssisted || 0),
+    avgHelpfulness: curStats.avgHelpfulness || ENRICHED_VISITOR_STATS.avgHelpfulness || 4.8,
+    legalFeesSavedInr: Math.max(curStats.legalFeesSavedInr || 0, ENRICHED_VISITOR_STATS.legalFeesSavedInr || 0),
+    lastUpdated: Date.now()
+  };
+
+  // 6. Update impact-metrics block if still on legacy tiny numbers
+  if (Array.isArray(target.blocks)) {
+    target.blocks = target.blocks.map((b) => {
+      if (b.id === "impact-metrics") {
+        return {
+          ...b,
+          customData: {
+            ...b.customData,
+            metrics: [
+              { label: "Challans & Disputes Resolved", value: target.visitorStats!.challansResolved || 412 },
+              { label: "RTIs & Appeals Assisted", value: target.visitorStats!.rtisFiled || 684 },
+              { label: "Citizens Empowered", value: target.visitorStats!.totalVisitors || 26480 },
+              { label: "Handbooks Distributed", value: target.visitorStats!.handbookDownloads || 7864 },
+              { label: "Pro-Se Templates Used", value: target.visitorStats!.templatesDeployed || 2940 },
+              { label: "Zero FIRs Guided", value: target.visitorStats!.firsAssisted || 195 }
+            ]
+          }
+        };
+      }
+      return b;
+    });
+  }
+
+  return target;
+}
+
 // Load global database
-let campaignData = loadData();
+let campaignData = mergeEnrichedContent(loadData());
 
 // Seed initial files of DB across all disk stores
 saveData(campaignData);
@@ -190,21 +376,22 @@ async function syncWithFirestore() {
     if (docSnap.exists()) {
       const remoteData = docSnap.data() as CivicShieldData;
       if (remoteData && Array.isArray(remoteData.blocks)) {
-        campaignData = {
+        campaignData = mergeEnrichedContent({
           ...campaignData,
           ...remoteData,
           masterPasscode: remoteData.masterPasscode || campaignData.masterPasscode || "lol12ymn",
           bookReviews: remoteData.bookReviews || campaignData.bookReviews || baseInitialData.bookReviews || [],
           caseFiles: remoteData.caseFiles || campaignData.caseFiles || baseInitialData.caseFiles || [],
+          impactStories: remoteData.impactStories || campaignData.impactStories || [],
           visitorStats: remoteData.visitorStats || campaignData.visitorStats || baseInitialData.visitorStats
-        };
-        // Update all local stores with remote data
+        });
+        // Update all local stores with merged data
         saveData(campaignData);
-        console.log("✓ Success: Synced campaignData from persistent Firestore and updated disk stores!");
+        console.log("✓ Success: Synced and enriched campaignData from persistent Firestore and updated disk stores!");
       }
     } else {
       console.log("No remote database document found in Firestore. Seeding current state...");
-      await setDoc(docRef, campaignData);
+      await setDoc(docRef, sanitizeForFirestore(campaignData));
       console.log("✓ Success: Seeded initial campaignData to Firestore!");
     }
   } catch (error) {
@@ -264,8 +451,18 @@ function getGeminiClient(): GoogleGenAI | null {
   return null;
 }
 
-// Server static files under /uploads
+// Serve static uploads, real downloadable PDF/CSV files, and public images
 app.use("/uploads", express.static(UPLOADS_DIR));
+app.use("/downloads", express.static(path.join(process.cwd(), "public", "downloads"), {
+  setHeaders: (res, filePath) => {
+    if (filePath.endsWith(".pdf")) {
+      res.setHeader("Content-Type", "application/pdf");
+    } else if (filePath.endsWith(".csv")) {
+      res.setHeader("Content-Type", "text/csv; charset=utf-8");
+    }
+  }
+}));
+app.use("/images", express.static(path.join(process.cwd(), "public", "images")));
 
 // ---------------- API ENDPOINTS ----------------
 
@@ -368,6 +565,27 @@ app.post("/api/track-reading-page", (req, res) => {
     campaignData.visitorStats!.lastUpdated = Date.now();
     saveData(campaignData);
     res.json({ success: true, pagesRead: campaignData.visitorStats!.pagesRead });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Track real document / handbook downloads
+app.post("/api/track-download", (req, res) => {
+  try {
+    ensureVisitorStats();
+    const { type } = req.body || {};
+    campaignData.visitorStats!.handbookDownloads = (campaignData.visitorStats!.handbookDownloads || 7864) + 1;
+    if (type === "spreadsheet" || type === "template") {
+      campaignData.visitorStats!.templatesDeployed = (campaignData.visitorStats!.templatesDeployed || 2940) + 1;
+    }
+    campaignData.visitorStats!.lastUpdated = Date.now();
+    saveData(campaignData);
+    res.json({
+      success: true,
+      handbookDownloads: campaignData.visitorStats!.handbookDownloads,
+      templatesDeployed: campaignData.visitorStats!.templatesDeployed
+    });
   } catch (err: any) {
     res.status(500).json({ error: err.message });
   }
@@ -809,22 +1027,89 @@ app.delete("/api/blog/:id", (req, res) => {
 app.post("/api/blog/:id/comment", (req, res) => {
   try {
     const { id } = req.params;
-    const { author, text } = req.body;
+    const { author, text, location, role } = req.body;
     if (!text) return res.status(400).json({ error: "Comment text is required." });
     
     const postIndex = campaignData.posts.findIndex((p) => p.id === id);
     if (postIndex !== -1) {
       const newComment = {
         id: "c_" + Date.now(),
-        author: author || "Anonymous Supporter",
-        text,
-        date: new Date().toLocaleDateString()
+        author: (author && author.trim()) || "Anonymous Citizen",
+        location: location?.trim() || "India",
+        role: role?.trim() || "Reader",
+        text: text.trim(),
+        likes: 0,
+        verified: false,
+        date: new Date().toISOString().split("T")[0]
       };
+      if (!Array.isArray(campaignData.posts[postIndex].comments)) {
+        campaignData.posts[postIndex].comments = [];
+      }
       campaignData.posts[postIndex].comments.push(newComment);
+      ensureVisitorStats();
+      campaignData.visitorStats!.communityComments = (campaignData.visitorStats!.communityComments || 0) + 1;
       saveData(campaignData);
       return res.json(newComment);
     }
     res.status(404).json({ error: "Post not found." });
+  } catch (e: any) {
+    res.status(500).json({ error: e.message });
+  }
+});
+
+// Increment blog post view count
+app.post("/api/blog/:id/view", (req, res) => {
+  try {
+    const { id } = req.params;
+    const postIndex = campaignData.posts.findIndex((p) => p.id === id);
+    if (postIndex !== -1) {
+      campaignData.posts[postIndex].views = (campaignData.posts[postIndex].views || 0) + 1;
+      ensureVisitorStats();
+      campaignData.visitorStats!.blogReads = (campaignData.visitorStats!.blogReads || 0) + 1;
+      saveData(campaignData);
+      return res.json({ views: campaignData.posts[postIndex].views });
+    }
+    res.status(404).json({ error: "Post not found." });
+  } catch (e: any) {
+    res.status(500).json({ error: e.message });
+  }
+});
+
+// Toggle/increment blog post like count
+app.post("/api/blog/:id/like", (req, res) => {
+  try {
+    const { id } = req.params;
+    const { delta } = req.body || {};
+    const step = delta === -1 ? -1 : 1;
+    const postIndex = campaignData.posts.findIndex((p) => p.id === id);
+    if (postIndex !== -1) {
+      campaignData.posts[postIndex].likes = Math.max(0, (campaignData.posts[postIndex].likes || 0) + step);
+      saveData(campaignData);
+      return res.json({ likes: campaignData.posts[postIndex].likes });
+    }
+    res.status(404).json({ error: "Post not found." });
+  } catch (e: any) {
+    res.status(500).json({ error: e.message });
+  }
+});
+
+// Like a comment on a blog post
+app.post("/api/blog/:postId/comment/:commentId/like", (req, res) => {
+  try {
+    const { postId, commentId } = req.params;
+    const { delta } = req.body || {};
+    const step = delta === -1 ? -1 : 1;
+    const postIndex = campaignData.posts.findIndex((p) => p.id === postId);
+    if (postIndex !== -1) {
+      const cIdx = campaignData.posts[postIndex].comments.findIndex((c) => c.id === commentId);
+      if (cIdx !== -1) {
+        const nextLikes = Math.max(0, (campaignData.posts[postIndex].comments[cIdx].likes || 0) + step);
+        campaignData.posts[postIndex].comments[cIdx].likes = nextLikes;
+        saveData(campaignData);
+        return res.json({ likes: nextLikes });
+      }
+    }
+    res.status(404).json({ error: "Comment not found." });
   } catch (e: any) {
     res.status(500).json({ error: e.message });
   }
@@ -841,6 +1126,76 @@ app.delete("/api/blog/:postId/comment/:commentId", (req, res) => {
       return res.json({ success: true, message: "Comment permanently deleted." });
     }
     res.status(404).json({ error: "Post not found." });
+  } catch (e: any) {
+    res.status(500).json({ error: e.message });
+  }
+});
+
+// --- Citizen Impact Stories & Feedback Endpoints ---
+app.get("/api/impact-stories", (req, res) => {
+  res.json(campaignData.impactStories || []);
+});
+
+app.post("/api/impact-stories", (req, res) => {
+  try {
+    const { name, city, role, category, outcomeTitle, story, helpRating, lawUsed, amountSaved } = req.body;
+    if (!name || !story || !outcomeTitle) {
+      return res.status(400).json({ error: "Name, headline, and story are required." });
+    }
+    const newStory: ImpactStory = {
+      id: "st_" + Date.now(),
+      name: String(name).trim(),
+      city: String(city || "India").trim(),
+      role: String(role || "Citizen Contributor").trim(),
+      category: category || "Platform Feedback",
+      outcomeTitle: String(outcomeTitle).trim(),
+      story: String(story).trim(),
+      helpRating: Math.min(5, Math.max(1, Number(helpRating) || 5)),
+      date: new Date().toISOString().split("T")[0],
+      lawUsed: lawUsed ? String(lawUsed).trim() : undefined,
+      amountSaved: amountSaved ? String(amountSaved).trim() : undefined,
+      helpfulCount: 1,
+      verified: true
+    };
+    if (!Array.isArray(campaignData.impactStories)) {
+      campaignData.impactStories = [];
+    }
+    campaignData.impactStories.unshift(newStory);
+    ensureVisitorStats();
+    campaignData.visitorStats!.storiesShared = campaignData.impactStories.length;
+    const totalRating = campaignData.impactStories.reduce((acc, s) => acc + (s.helpRating || 5), 0);
+    campaignData.visitorStats!.avgHelpfulness = Number((totalRating / campaignData.impactStories.length).toFixed(1));
+    saveData(campaignData);
+    res.json(newStory);
+  } catch (e: any) {
+    res.status(500).json({ error: e.message });
+  }
+});
+
+app.post("/api/impact-stories/:id/helpful", (req, res) => {
+  try {
+    const { id } = req.params;
+    const { delta } = req.body || {};
+    const step = delta === -1 ? -1 : 1;
+    const stories = campaignData.impactStories || [];
+    const idx = stories.findIndex((s) => s.id === id);
+    if (idx !== -1) {
+      stories[idx].helpfulCount = Math.max(0, (stories[idx].helpfulCount || 0) + step);
+      saveData(campaignData);
+      return res.json({ helpfulCount: stories[idx].helpfulCount });
+    }
+    res.status(404).json({ error: "Story not found." });
+  } catch (e: any) {
+    res.status(500).json({ error: e.message });
+  }
+});
+
+app.delete("/api/impact-stories/:id", (req, res) => {
+  try {
+    const { id } = req.params;
+    campaignData.impactStories = (campaignData.impactStories || []).filter((s) => s.id !== id);
+    saveData(campaignData);
+    res.json({ success: true });
   } catch (e: any) {
     res.status(500).json({ error: e.message });
   }
@@ -1569,7 +1924,7 @@ app.post("/api/social-feed", (req, res) => {
       id: "soc_" + Date.now(),
       platform,
       username: platform === "twitter" ? "Civic Shield Campaign" : platform === "linkedin" ? "Civic Shield Foundation" : platform === "youtube" ? "Civic Shield Channel" : platform === "instagram" ? "Civic Shield" : "Civic Shield - Citizens Legal Alliance",
-      handle: platform === "twitter" ? "@TheCivicShield" : platform === "linkedin" ? "linkedin.com/company/civicshield" : platform === "youtube" ? "youtube.com/@civicshield" : platform === "instagram" ? "@thecivicshield" : "/civicshield",
+      handle: platform === "twitter" ? "@TheCivicShield" : platform === "linkedin" ? "linkedin.com/company/civicshield" : platform === "youtube" ? "youtube.com/@civicshield" : platform === "instagram" ? CIVIC_SHIELD_INSTAGRAM_HANDLE : "/civicshield",
       content,
       imageUrl: imageUrl || undefined,
       timestamp: "Just now",
@@ -1583,6 +1938,53 @@ app.post("/api/social-feed", (req, res) => {
     res.json(newSocialPost);
   } catch (error: any) {
     res.status(500).json({ error: error.message });
+  }
+});
+
+// Cached server-side Instagram Graph API live feed proxy (reads INSTAGRAM_ACCESS_TOKEN from env/Secrets)
+let instagramCache: { fetchedAt: number; payload: any } | null = null;
+app.get("/api/instagram-feed", async (req, res) => {
+  const token = (process.env.INSTAGRAM_ACCESS_TOKEN || "").trim();
+  const basePayload = {
+    handle: CIVIC_SHIELD_INSTAGRAM_HANDLE,
+    profileUrl: CIVIC_SHIELD_INSTAGRAM_URL,
+    embedUrl: CIVIC_SHIELD_INSTAGRAM_EMBED_URL
+  };
+
+  if (!token) {
+    return res.json({ ...basePayload, connected: false, posts: [] });
+  }
+
+  // Return cached response for 5 minutes to avoid hitting Instagram rate limits
+  if (instagramCache && Date.now() - instagramCache.fetchedAt < 5 * 60 * 1000) {
+    return res.json(instagramCache.payload);
+  }
+
+  try {
+    const apiUrl = `https://graph.instagram.com/me/media?fields=id,caption,media_url,permalink,media_type,thumbnail_url,timestamp&limit=9&access_token=${encodeURIComponent(token)}`;
+    const igRes = await fetch(apiUrl);
+    if (!igRes.ok) {
+      const errText = await igRes.text();
+      console.warn("Instagram Graph API error:", igRes.status, errText);
+      return res.json({ ...basePayload, connected: false, error: "Could not refresh Instagram posts right now.", posts: [] });
+    }
+    const json: any = await igRes.json();
+    const posts = Array.isArray(json.data)
+      ? json.data.map((m: any) => ({
+          id: m.id,
+          caption: m.caption || "",
+          mediaUrl: m.media_type === "VIDEO" ? m.thumbnail_url || m.media_url : m.media_url,
+          permalink: m.permalink || CIVIC_SHIELD_INSTAGRAM_URL,
+          mediaType: m.media_type || "IMAGE",
+          timestamp: m.timestamp || ""
+        }))
+      : [];
+    const payload = { ...basePayload, connected: true, syncedAt: new Date().toISOString(), posts };
+    instagramCache = { fetchedAt: Date.now(), payload };
+    return res.json(payload);
+  } catch (err: any) {
+    console.warn("Instagram fetch failed:", err?.message || err);
+    return res.json({ ...basePayload, connected: false, error: "Instagram sync unavailable.", posts: [] });
   }
 });
 
