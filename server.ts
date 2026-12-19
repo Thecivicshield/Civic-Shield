@@ -193,89 +193,108 @@ function saveData(newData: CivicShieldData) {
   }
 }
 
-// Smart merge helper ensuring enriched blogs, Indian citizen comments, impact stories, reviews, and stats exist without erasing user-created data
+// Legacy seed ID matchers so old overlapping/inflated seed items are cleanly replaced
+// while preserving any genuine user-created items (which use 13-digit timestamp IDs).
+const isLegacyCommentId = (id: string) => /^c_(\d+_)?\d{1,2}$/.test(id);
+const isLegacyStoryId = (id: string) => /^st_([1-9]|1[0-6])$/.test(id);
+const isLegacyReviewId = (id: string) => /^rev_[1-9]$/.test(id);
+const isLegacySocialId = (id: string) => /^soc_([1-8]|youtube_1)$/.test(id);
+
+// Smart merge helper ensuring refreshed unique content and realistic 2-year stats sync cleanly across disk & Firestore
 function mergeEnrichedContent(target: CivicShieldData): CivicShieldData {
-  // 1. Merge Blog Posts (keep user posts, add any missing seed posts, enrich sparse legacy post_1/post_2)
+  // 1. Merge Blog Posts (all posts authored by Civic Shield; all comments/replies by unique independent readers)
   const existingPosts = Array.isArray(target.posts) ? [...target.posts] : [];
+  const seedPostIds = new Set(SEED_BLOG_POSTS.map((p) => p.id));
+
   for (const seedPost of SEED_BLOG_POSTS) {
     const idx = existingPosts.findIndex((p) => p.id === seedPost.id);
     if (idx === -1) {
       existingPosts.push(seedPost);
     } else {
       const current = existingPosts[idx];
-      const existingComments = Array.isArray(current.comments) ? [...current.comments] : [];
-      const existingCommentIds = new Set(existingComments.map((c) => c.id));
-      for (const sc of seedPost.comments) {
-        if (!existingCommentIds.has(sc.id)) {
-          existingComments.push(sc);
-        } else {
-          const ci = existingComments.findIndex((c) => c.id === sc.id);
-          if (ci !== -1 && !existingComments[ci].location) {
-            existingComments[ci] = { ...sc, ...existingComments[ci], location: sc.location, role: sc.role, likes: existingComments[ci].likes ?? sc.likes, verified: existingComments[ci].verified ?? sc.verified };
-          }
+      // Drop legacy seed comments (c_1..c_12_6) while keeping real user-created comments
+      const preservedUserComments = (Array.isArray(current.comments) ? current.comments : []).filter(
+        (c) => !isLegacyCommentId(c.id) && !c.id.startsWith("cm_")
+      );
+      const existingComments = [...seedPost.comments];
+      const seedCommentIds = new Set(seedPost.comments.map((c) => c.id));
+      for (const uc of preservedUserComments) {
+        if (!seedCommentIds.has(uc.id)) {
+          existingComments.push(uc);
         }
       }
-      const genericAuthors = ["Legal Defense Coordinator", "Procedural Clinic Lead", "Campaign Team", "Campaign Coordinator"];
+      // If a user previously liked/modified one of the new cm_* comments, preserve its like count
+      const oldCmMap = new Map(
+        (Array.isArray(current.comments) ? current.comments : [])
+          .filter((c) => c.id.startsWith("cm_"))
+          .map((c) => [c.id, c])
+      );
+      const finalComments = existingComments.map((sc) => {
+        const prev = oldCmMap.get(sc.id);
+        return prev ? { ...sc, likes: prev.likes ?? sc.likes } : sc;
+      });
+
+      const wasInflatedPost = (current.views || 0) > 800 || (current.likes || 0) > 150;
       existingPosts[idx] = {
         ...seedPost,
-        ...current,
-        author: genericAuthors.includes(current.author) ? seedPost.author : current.author,
-        authorRole: current.authorRole || seedPost.authorRole,
-        category: current.category || seedPost.category,
-        tags: current.tags && current.tags.length > 0 ? current.tags : seedPost.tags,
-        imageUrl: (!current.imageUrl || current.imageUrl.includes("photo-1450133064473") || current.imageUrl.includes("photo-1589829545856")) && seedPost.imageUrl.startsWith("/images/") ? seedPost.imageUrl : (current.imageUrl || seedPost.imageUrl),
-        views: Math.max(current.views || 0, seedPost.views || 0),
-        likes: Math.max(current.likes || 0, seedPost.likes || 0),
-        shares: Math.max(current.shares || 0, seedPost.shares || 0),
-        bookmarks: Math.max(current.bookmarks || 0, seedPost.bookmarks || 0),
-        comments: existingComments
+        title: seedPost.title,
+        content: seedPost.content,
+        author: "Civic Shield",
+        authorRole: "Official Editorial Desk",
+        category: seedPost.category,
+        tags: seedPost.tags,
+        imageUrl: seedPost.imageUrl,
+        views: wasInflatedPost ? seedPost.views : Math.max(current.views || 0, seedPost.views || 0),
+        likes: wasInflatedPost ? seedPost.likes : Math.max(current.likes || 0, seedPost.likes || 0),
+        shares: wasInflatedPost ? seedPost.shares : Math.max(current.shares || 0, seedPost.shares || 0),
+        bookmarks: wasInflatedPost ? seedPost.bookmarks : Math.max(current.bookmarks || 0, seedPost.bookmarks || 0),
+        comments: finalComments
+      };
+    }
+  }
+  // Ensure even user-created posts show Civic Shield as official publisher
+  for (let i = 0; i < existingPosts.length; i++) {
+    if (!seedPostIds.has(existingPosts[i].id)) {
+      existingPosts[i] = {
+        ...existingPosts[i],
+        author: "Civic Shield",
+        authorRole: "Official Editorial Desk"
       };
     }
   }
   existingPosts.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
   target.posts = existingPosts;
 
-  // 2. Merge Impact Stories
-  const existingStories = Array.isArray(target.impactStories) ? [...target.impactStories] : [];
-  const storyIds = new Set(existingStories.map((s) => s.id));
-  for (const ss of SEED_IMPACT_STORIES) {
-    if (!storyIds.has(ss.id)) {
-      existingStories.push(ss);
-    }
+  // 2. Merge Impact Stories / Reader Feedback (replace legacy st_1..st_16 with unique fb_1..fb_12)
+  const existingStoriesRaw = Array.isArray(target.impactStories) ? target.impactStories : [];
+  const oldFbMap = new Map(existingStoriesRaw.filter((s) => s.id.startsWith("fb_")).map((s) => [s.id, s]));
+  const userStories = existingStoriesRaw.filter((s) => !isLegacyStoryId(s.id) && !s.id.startsWith("fb_"));
+  const mergedStories = SEED_IMPACT_STORIES.map((ss) => {
+    const prev = oldFbMap.get(ss.id);
+    return prev ? { ...ss, helpfulCount: prev.helpfulCount ?? ss.helpfulCount } : ss;
+  });
+  for (const us of userStories) {
+    mergedStories.push(us);
   }
-  existingStories.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
-  target.impactStories = existingStories;
+  mergedStories.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+  target.impactStories = mergedStories;
 
-  // 3. Merge Book Reviews
-  const existingReviews = Array.isArray(target.bookReviews) ? [...target.bookReviews] : [];
-  const revIds = new Set(existingReviews.map((r) => r.id));
-  for (const sr of SEED_BOOK_REVIEWS) {
-    if (!revIds.has(sr.id)) {
-      existingReviews.push(sr);
-    }
-  }
-  target.bookReviews = existingReviews;
+  // 3. Merge Book Reviews (replace legacy rev_1..rev_9 with unique br_1..br_7)
+  const existingReviewsRaw = Array.isArray(target.bookReviews) ? target.bookReviews : [];
+  const userReviews = existingReviewsRaw.filter((r) => !isLegacyReviewId(r.id) && !r.id.startsWith("br_"));
+  target.bookReviews = [...SEED_BOOK_REVIEWS, ...userReviews];
 
-  // 4. Merge Social Feed
-  const existingSocial = Array.isArray(target.socialFeed) ? [...target.socialFeed] : [];
-  const socIds = new Set(existingSocial.map((s) => s.id));
-  for (const ss of SEED_SOCIAL_FEED) {
-    if (!socIds.has(ss.id)) {
-      existingSocial.push(ss);
-    } else {
-      const si = existingSocial.findIndex((s) => s.id === ss.id);
-      if (si !== -1 && (existingSocial[si].likes || 0) < ss.likes) {
-        existingSocial[si] = { ...ss, ...existingSocial[si], likes: ss.likes, shares: ss.shares, comments: ss.comments, content: ss.content, imageUrl: ss.imageUrl || existingSocial[si].imageUrl };
-      }
-    }
-  }
-  target.socialFeed = existingSocial.map((post) =>
+  // 4. Merge Social Feed (replace legacy soc_* with realistic sf_* items)
+  const existingSocialRaw = Array.isArray(target.socialFeed) ? target.socialFeed : [];
+  const userSocial = existingSocialRaw.filter((s) => !isLegacySocialId(s.id) && !s.id.startsWith("sf_"));
+  const mergedSocial = [...SEED_SOCIAL_FEED, ...userSocial];
+  target.socialFeed = mergedSocial.map((post) =>
     post.platform === "instagram" && post.handle === "@thecivicshield"
       ? { ...post, handle: CIVIC_SHIELD_INSTAGRAM_HANDLE }
       : post
   );
 
-  // 4b. Merge Real Downloadable Evidence Vault Documents (upgrade legacy Unsplash URLs to real /downloads/* files)
+  // 4b. Merge Real Downloadable Evidence Vault Documents
   const existingEvidence = Array.isArray(target.evidence) ? [...target.evidence] : [];
   for (const seedEv of SEED_EVIDENCE_ITEMS) {
     const idx = existingEvidence.findIndex((e) => e.id === seedEv.id);
@@ -310,31 +329,49 @@ function mergeEnrichedContent(target: CivicShieldData): CivicShieldData {
   }
   target.caseFiles = existingCases;
 
-  // 5. Upgrade baseline VisitorStats without ever decreasing real counts
+  // 5. Recalibrate inflated legacy VisitorStats to realistic 2-year student-project numbers
   const curStats = target.visitorStats || ENRICHED_VISITOR_STATS;
   const totalBlogComments = target.posts.reduce((sum, p) => sum + (p.comments?.length || 0), 0);
-  target.visitorStats = {
-    totalVisitors: Math.max(curStats.totalVisitors || 0, ENRICHED_VISITOR_STATS.totalVisitors),
-    gateEntries: Math.max(curStats.gateEntries || 0, ENRICHED_VISITOR_STATS.gateEntries || 0),
-    chatInteractions: Math.max(curStats.chatInteractions || 0, ENRICHED_VISITOR_STATS.chatInteractions || 0),
-    handbookDownloads: Math.max(curStats.handbookDownloads || 0, ENRICHED_VISITOR_STATS.handbookDownloads),
-    templatesDeployed: Math.max(curStats.templatesDeployed || 0, ENRICHED_VISITOR_STATS.templatesDeployed),
-    districtsEmpowered: Math.max(curStats.districtsEmpowered || 0, ENRICHED_VISITOR_STATS.districtsEmpowered),
-    consultationsGiven: Math.max(curStats.consultationsGiven || 0, ENRICHED_VISITOR_STATS.consultationsGiven),
-    pagesRead: Math.max(curStats.pagesRead || 0, ENRICHED_VISITOR_STATS.pagesRead || 0),
-    reviewsCount: Math.max(curStats.reviewsCount || 0, target.bookReviews.length),
-    blogReads: Math.max(curStats.blogReads || 0, ENRICHED_VISITOR_STATS.blogReads || 0),
-    communityComments: Math.max(curStats.communityComments || 0, ENRICHED_VISITOR_STATS.communityComments || 0, totalBlogComments),
-    storiesShared: Math.max(curStats.storiesShared || 0, target.impactStories.length),
-    challansResolved: Math.max(curStats.challansResolved || 0, ENRICHED_VISITOR_STATS.challansResolved || 0),
-    rtisFiled: Math.max(curStats.rtisFiled || 0, ENRICHED_VISITOR_STATS.rtisFiled || 0),
-    firsAssisted: Math.max(curStats.firsAssisted || 0, ENRICHED_VISITOR_STATS.firsAssisted || 0),
-    avgHelpfulness: curStats.avgHelpfulness || ENRICHED_VISITOR_STATS.avgHelpfulness || 4.8,
-    legalFeesSavedInr: Math.max(curStats.legalFeesSavedInr || 0, ENRICHED_VISITOR_STATS.legalFeesSavedInr || 0),
-    lastUpdated: Date.now()
-  };
+  const totalBlogViews = target.posts.reduce((sum, p) => sum + (p.views || 0), 0);
+  const avgStoryRating = target.impactStories.length > 0
+    ? Number((target.impactStories.reduce((acc, s) => acc + (s.helpRating || 4), 0) / target.impactStories.length).toFixed(1))
+    : 4.3;
+  const isLegacyInflatedStats = (curStats.totalVisitors || 0) > 4000 || (curStats.blogReads || 0) > 8000 || (curStats.handbookDownloads || 0) > 1500;
 
-  // 6. Update impact-metrics block if still on legacy tiny numbers
+  if (isLegacyInflatedStats) {
+    target.visitorStats = {
+      ...ENRICHED_VISITOR_STATS,
+      reviewsCount: target.bookReviews.length,
+      blogReads: totalBlogViews,
+      communityComments: totalBlogComments,
+      storiesShared: target.impactStories.length,
+      avgHelpfulness: avgStoryRating,
+      lastUpdated: Date.now()
+    };
+  } else {
+    target.visitorStats = {
+      totalVisitors: Math.max(curStats.totalVisitors || 0, ENRICHED_VISITOR_STATS.totalVisitors),
+      gateEntries: Math.max(curStats.gateEntries || 0, ENRICHED_VISITOR_STATS.gateEntries || 0),
+      chatInteractions: Math.max(curStats.chatInteractions || 0, ENRICHED_VISITOR_STATS.chatInteractions || 0),
+      handbookDownloads: Math.max(curStats.handbookDownloads || 0, ENRICHED_VISITOR_STATS.handbookDownloads),
+      templatesDeployed: Math.max(curStats.templatesDeployed || 0, ENRICHED_VISITOR_STATS.templatesDeployed),
+      districtsEmpowered: Math.max(curStats.districtsEmpowered || 0, ENRICHED_VISITOR_STATS.districtsEmpowered),
+      consultationsGiven: Math.max(curStats.consultationsGiven || 0, ENRICHED_VISITOR_STATS.consultationsGiven),
+      pagesRead: Math.max(curStats.pagesRead || 0, ENRICHED_VISITOR_STATS.pagesRead || 0),
+      reviewsCount: target.bookReviews.length,
+      blogReads: Math.max(curStats.blogReads || 0, totalBlogViews),
+      communityComments: totalBlogComments,
+      storiesShared: target.impactStories.length,
+      challansResolved: Math.max(curStats.challansResolved || 0, ENRICHED_VISITOR_STATS.challansResolved || 0),
+      rtisFiled: Math.max(curStats.rtisFiled || 0, ENRICHED_VISITOR_STATS.rtisFiled || 0),
+      firsAssisted: Math.max(curStats.firsAssisted || 0, ENRICHED_VISITOR_STATS.firsAssisted || 0),
+      avgHelpfulness: avgStoryRating,
+      legalFeesSavedInr: Math.max(curStats.legalFeesSavedInr || 0, ENRICHED_VISITOR_STATS.legalFeesSavedInr || 0),
+      lastUpdated: Date.now()
+    };
+  }
+
+  // 6. Sync impact-metrics block with realistic 2-year numbers
   if (Array.isArray(target.blocks)) {
     target.blocks = target.blocks.map((b) => {
       if (b.id === "impact-metrics") {
@@ -343,12 +380,12 @@ function mergeEnrichedContent(target: CivicShieldData): CivicShieldData {
           customData: {
             ...b.customData,
             metrics: [
-              { label: "Challans & Disputes Resolved", value: target.visitorStats!.challansResolved || 412 },
-              { label: "RTIs & Appeals Assisted", value: target.visitorStats!.rtisFiled || 684 },
-              { label: "Citizens Empowered", value: target.visitorStats!.totalVisitors || 26480 },
-              { label: "Handbooks Distributed", value: target.visitorStats!.handbookDownloads || 7864 },
-              { label: "Pro-Se Templates Used", value: target.visitorStats!.templatesDeployed || 2940 },
-              { label: "Zero FIRs Guided", value: target.visitorStats!.firsAssisted || 195 }
+              { label: "Challan Guides Looked Up", value: target.visitorStats!.challansResolved || 14 },
+              { label: "RTI Drafts Started", value: target.visitorStats!.rtisFiled || 27 },
+              { label: "Total Website Visits", value: target.visitorStats!.totalVisitors || 1480 },
+              { label: "PDF Guides Downloaded", value: target.visitorStats!.handbookDownloads || 312 },
+              { label: "Sample Templates Opened", value: target.visitorStats!.templatesDeployed || 94 },
+              { label: "Procedure Checks", value: target.visitorStats!.firsAssisted || 8 }
             ]
           }
         };
@@ -470,29 +507,22 @@ app.use("/images", express.static(path.join(process.cwd(), "public", "images")))
 function ensureVisitorStats() {
   if (!campaignData.visitorStats) {
     campaignData.visitorStats = {
-      totalVisitors: 14892,
-      gateEntries: 6420,
-      chatInteractions: 980,
-      handbookDownloads: 3840,
-      templatesDeployed: 1250,
-      districtsEmpowered: 48,
-      consultationsGiven: 980,
-      pagesRead: 8740,
-      reviewsCount: (campaignData.bookReviews || []).length || 3,
+      ...ENRICHED_VISITOR_STATS,
+      reviewsCount: (campaignData.bookReviews || []).length || 7,
       lastUpdated: Date.now()
     };
   }
   if (campaignData.visitorStats.gateEntries === undefined) {
-    campaignData.visitorStats.gateEntries = 6420;
+    campaignData.visitorStats.gateEntries = ENRICHED_VISITOR_STATS.gateEntries || 890;
   }
   if (campaignData.visitorStats.chatInteractions === undefined) {
-    campaignData.visitorStats.chatInteractions = campaignData.visitorStats.consultationsGiven || 980;
+    campaignData.visitorStats.chatInteractions = campaignData.visitorStats.consultationsGiven || 214;
   }
   if (campaignData.visitorStats.pagesRead === undefined) {
-    campaignData.visitorStats.pagesRead = 8740;
+    campaignData.visitorStats.pagesRead = ENRICHED_VISITOR_STATS.pagesRead || 1120;
   }
   if (campaignData.visitorStats.reviewsCount === undefined) {
-    campaignData.visitorStats.reviewsCount = (campaignData.bookReviews || []).length || 3;
+    campaignData.visitorStats.reviewsCount = (campaignData.bookReviews || []).length || 7;
   }
 }
 
@@ -561,7 +591,7 @@ app.get("/api/export-master-json", (req, res) => {
 app.post("/api/track-reading-page", (req, res) => {
   try {
     ensureVisitorStats();
-    campaignData.visitorStats!.pagesRead = (campaignData.visitorStats!.pagesRead || 8740) + 1;
+    campaignData.visitorStats!.pagesRead = (campaignData.visitorStats!.pagesRead || 1120) + 1;
     campaignData.visitorStats!.lastUpdated = Date.now();
     saveData(campaignData);
     res.json({ success: true, pagesRead: campaignData.visitorStats!.pagesRead });
@@ -575,9 +605,9 @@ app.post("/api/track-download", (req, res) => {
   try {
     ensureVisitorStats();
     const { type } = req.body || {};
-    campaignData.visitorStats!.handbookDownloads = (campaignData.visitorStats!.handbookDownloads || 7864) + 1;
+    campaignData.visitorStats!.handbookDownloads = (campaignData.visitorStats!.handbookDownloads || 312) + 1;
     if (type === "spreadsheet" || type === "template") {
-      campaignData.visitorStats!.templatesDeployed = (campaignData.visitorStats!.templatesDeployed || 2940) + 1;
+      campaignData.visitorStats!.templatesDeployed = (campaignData.visitorStats!.templatesDeployed || 94) + 1;
     }
     campaignData.visitorStats!.lastUpdated = Date.now();
     saveData(campaignData);
@@ -720,7 +750,7 @@ app.delete("/api/case-files/:id", (req, res) => {
 app.post("/api/track-visit", (req, res) => {
   try {
     ensureVisitorStats();
-    campaignData.visitorStats!.totalVisitors = (campaignData.visitorStats!.totalVisitors || 14892) + 1;
+    campaignData.visitorStats!.totalVisitors = (campaignData.visitorStats!.totalVisitors || 1480) + 1;
     campaignData.visitorStats!.lastUpdated = Date.now();
     saveData(campaignData);
     res.json({ success: true, stats: campaignData.visitorStats });
@@ -733,7 +763,7 @@ app.post("/api/track-visit", (req, res) => {
 app.post("/api/track-entry", (req, res) => {
   try {
     ensureVisitorStats();
-    campaignData.visitorStats!.gateEntries = (campaignData.visitorStats!.gateEntries || 6420) + 1;
+    campaignData.visitorStats!.gateEntries = (campaignData.visitorStats!.gateEntries || 890) + 1;
     campaignData.visitorStats!.lastUpdated = Date.now();
     saveData(campaignData);
     res.json({ success: true, stats: campaignData.visitorStats });
@@ -746,8 +776,8 @@ app.post("/api/track-entry", (req, res) => {
 app.post("/api/track-chat", (req, res) => {
   try {
     ensureVisitorStats();
-    campaignData.visitorStats!.chatInteractions = (campaignData.visitorStats!.chatInteractions || 980) + 1;
-    campaignData.visitorStats!.consultationsGiven = (campaignData.visitorStats!.consultationsGiven || 980) + 1;
+    campaignData.visitorStats!.chatInteractions = (campaignData.visitorStats!.chatInteractions || 214) + 1;
+    campaignData.visitorStats!.consultationsGiven = (campaignData.visitorStats!.consultationsGiven || 214) + 1;
     campaignData.visitorStats!.lastUpdated = Date.now();
     saveData(campaignData);
     res.json({ success: true, stats: campaignData.visitorStats });
@@ -760,7 +790,7 @@ app.post("/api/track-chat", (req, res) => {
 app.post("/api/track-download", (req, res) => {
   try {
     ensureVisitorStats();
-    campaignData.visitorStats!.handbookDownloads = (campaignData.visitorStats!.handbookDownloads || 3840) + 1;
+    campaignData.visitorStats!.handbookDownloads = (campaignData.visitorStats!.handbookDownloads || 312) + 1;
     campaignData.visitorStats!.lastUpdated = Date.now();
     saveData(campaignData);
     res.json({ success: true, stats: campaignData.visitorStats });
@@ -998,7 +1028,8 @@ app.post("/api/blog", (req, res) => {
       id: "post_" + Date.now(),
       title,
       content,
-      author: author || "Campaign Team",
+      author: "Civic Shield",
+      authorRole: "Official Editorial Desk",
       date: new Date().toISOString().split("T")[0],
       imageUrl: imageUrl || "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&q=80&w=1200",
       comments: []

@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" role="img" aria-label="PLATE IV">
+  <defs>
+    <linearGradient id="bg_p4" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#04182e"/>
+      <stop offset="55%" stop-color="#020b1b"/>
+      <stop offset="100%" stop-color="#000b1d"/>
+    </linearGradient>
+    <radialGradient id="glow_p4" cx="50%" cy="46%" r="48%">
+      <stop offset="0%" stop-color="#3f96d6" stop-opacity="0.24"/>
+      <stop offset="52%" stop-color="#e0b84b" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#020b1b" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gold_p4" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f7e29a"/>
+      <stop offset="48%" stop-color="#d4af37"/>
+      <stop offset="100%" stop-color="#9a7720"/>
+    </linearGradient>
+    <linearGradient id="ivory_p4" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#f8f2e2"/>
+      <stop offset="100%" stop-color="#cfc1a1"/>
+    </linearGradient>
+    <linearGradient id="card_p4" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#112b54"/>
+      <stop offset="100%" stop-color="#06142b"/>
+    </linearGradient>
+    <pattern id="dots_p4" width="32" height="32" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#d4af37" fill-opacity="0.12"/>
+    </pattern>
+    <pattern id="grid_p4" width="60" height="60" patternUnits="userSpaceOnUse">
+      <path d="M 60 0 L 0 0 0 60" fill="none" stroke="#d4af37" stroke-opacity="0.065" stroke-width="1"/>
+    </pattern>
+    <filter id="grain_p4" x="0%" y="0%" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.78" numOctaves="2" stitchTiles="stitch" result="noise"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0.95  0 0 0 0 0.92  0 0 0 0 0.84  0 0 0 0.035 0"/>
+    </filter>
+    
+  </defs>
+
+  <!-- Canvas & Atmospheric Glow -->
+  <rect width="1200" height="675" fill="url(#bg_p4)"/>
+  <rect width="1200" height="675" fill="url(#grid_p4)"/>
+  <rect width="1200" height="675" fill="url(#dots_p4)" opacity="0.55"/>
+  <rect width="1200" height="675" fill="url(#glow_p4)"/>
+
+  <!-- Subtle Fine-Line Horizon & Orbital Backdrop -->
+  <g opacity="0.22" stroke="#d4af37" fill="none">
+    <circle cx="600" cy="330" r="245" stroke-width="1" stroke-dasharray="3 9"/>
+    <circle cx="600" cy="330" r="320" stroke-width="0.75"/>
+    <line x1="120" y1="538" x2="1080" y2="538" stroke-width="0.8" stroke-opacity="0.55"/>
+  </g>
+
+  <!-- Bespoke Editorial Plate Illustration -->
+  
+        <!-- Concentric Radar Sweep Rings -->
+        <g transform="translate(600, 328)" fill="none">
+          <circle r="228" stroke="#3f96d6" stroke-opacity="0.22" stroke-width="1.4"/>
+          <circle r="176" stroke="#3f96d6" stroke-opacity="0.32" stroke-width="1.4" stroke-dasharray="6 8"/>
+          <circle r="126" stroke="#d4af37" stroke-opacity="0.4" stroke-width="1.2"/>
+          <!-- Sweeping Arc -->
+          <path d="M0 0 L165 -140 A216 216 0 0 1 220 -25 Z" fill="#3f96d6" fill-opacity="0.14"/>
+        </g>
+
+        <!-- QR Matrix Card Left -->
+        <g transform="translate(270, 200)">
+          <rect x="0" y="0" width="182" height="230" rx="14" fill="#0d2647" stroke="#5aa8e3" stroke-opacity="0.55" stroke-width="1.8"/>
+          <rect x="31.0" y="30.0" width="15.6" height="15.6" rx="1.5" fill="#d7e9f8"/><rect x="48.1" y="30.0" width="15.6" height="15.6" rx="1.5" fill="#d7e9f8"/><rect x="65.3" y="30.0" width="15.6" height="15.6" rx="1.5" fill="#d7e9f8"/><rect x="99.6" y="30.0" width="15.6" height="15.6" rx="1.5" fill="#d7e9f8"/><rect x="116.7" y="30.0" width="15.6" height="15.6" rx="1.5" fill="#d7e9f8"/><rect x="133.9" y="30.0" width="15.6" height="15.6" rx="1.5" fill="#d7e9f8"/><rect x="31.0" y="47.1" width="15.6" height="15.6" rx="1.5" fill="#d7e9f8"/><rect x="65.3" y="47.1" width="15.6" height="15.6" rx="1.5" fill="#d7e9f8"/><rect x="99.6" y="47.1" width="15.6" height="15.6" rx="1.5" fill="#d7e9f8"/><rect x="133.9" y="47.1" width="15.6" height="15.6" rx="1.5" fill="#d7e9f8"/><rect x="31.0" y="64.3" width="15.6" height="15.6" rx="1.5" fill="#d7e9f8"/><rect x="48.1" y="64.3" width="15.6" height="15.6" rx="1.5" fill="#d7e9f8"/><rect x="65.3" y="64.3" width="15.6" height="15.6" rx="1.5" fill="#d7e9f8"/><rect x="99.6" y="64.3" width="15.6" height="15.6" rx="1.5" fill="#d7e9f8"/><rect x="116.7" y="64.3" width="15.6" height="15.6" rx="1.5" fill="#d7e9f8"/><rect x="133.9" y="64.3" width="15.6" height="15.6" rx="1.5" fill="#d7e9f8"/><rect x="82.4" y="81.4" width="15.6" height="15.6" rx="1.5" fill="#d7e9f8"/><rect x="116.7" y="81.4" width="15.6" height="15.6" rx="1.5" fill="#d7e9f8"/><rect x="31.0" y="98.6" width="15.6" height="15.6" rx="1.5" fill="#d7e9f8"/><rect x="48.1" y="98.6" width="15.6" height="15.6" rx="1.5" fill="#d7e9f8"/><rect x="65.3" y="98.6" width="15.6" height="15.6" rx="1.5" fill="#d7e9f8"/><rect x="99.6" y="98.6" width="15.6" height="15.6" rx="1.5" fill="#d7e9f8"/><rect x="133.9" y="98.6" width="15.6" height="15.6" rx="1.5" fill="#d7e9f8"/><rect x="31.0" y="115.7" width="15.6" height="15.6" rx="1.5" fill="#d7e9f8"/><rect x="65.3" y="115.7" width="15.6" height="15.6" rx="1.5" fill="#d7e9f8"/><rect x="82.4" y="115.7" width="15.6" height="15.6" rx="1.5" fill="#d7e9f8"/><rect x="116.7" y="115.7" width="15.6" height="15.6" rx="1.5" fill="#d7e9f8"/><rect x="31.0" y="132.9" width="15.6" height="15.6" rx="1.5" fill="#d7e9f8"/><rect x="48.1" y="132.9" width="15.6" height="15.6" rx="1.5" fill="#d7e9f8"/><rect x="65.3" y="132.9" width="15.6" height="15.6" rx="1.5" fill="#d7e9f8"/><rect x="99.6" y="132.9" width="15.6" height="15.6" rx="1.5" fill="#d7e9f8"/><rect x="116.7" y="132.9" width="15.6" height="15.6" rx="1.5" fill="#d7e9f8"/><rect x="133.9" y="132.9" width="15.6" height="15.6" rx="1.5" fill="#d7e9f8"/>
+          <line x1="16" y1="184" x2="166" y2="184" stroke="#e0b84b" stroke-width="2.5" stroke-opacity="0.7"/>
+          <rect x="46" y="198" width="90" height="7" rx="3.5" fill="#7bb7e8" fill-opacity="0.5"/>
+        </g>
+
+        <!-- Interrupted Flow Line -->
+        <g stroke="#e0b84b" stroke-width="2.4" fill="none">
+          <line x1="452" y1="315" x2="545" y2="315" stroke-dasharray="7 6"/>
+          <line x1="655" y1="315" x2="748" y2="315" stroke-dasharray="7 6"/>
+        </g>
+
+        <!-- Central Protective Brass Shield -->
+        <g transform="translate(520, 198)">
+          <path d="M80 0 L160 32 V116 C160 176 122 218 80 242 C38 218 0 176 0 116 V32 Z" fill="url(#card_p4)" stroke="url(#gold_p4)" stroke-width="3.4"/>
+          <path d="M80 20 L140 44 V112 C140 160 110 194 80 214 C50 194 20 160 20 112 V44 Z" fill="none" stroke="#5aa8e3" stroke-opacity="0.4" stroke-width="1.2"/>
+          <text x="80" y="128" text-anchor="middle" font-family="Georgia, serif" font-size="38" font-weight="bold" fill="#f7e29a" letter-spacing="2">1930</text>
+          <line x1="48" y1="146" x2="112" y2="146" stroke="#d4af37" stroke-opacity="0.7" stroke-width="1.6"/>
+        </g>
+
+        <!-- Bank / Vault Card Right -->
+        <g transform="translate(748, 200)">
+          <rect x="0" y="0" width="182" height="230" rx="14" fill="#0d2647" stroke="url(#gold_p4)" stroke-width="1.8"/>
+          <polygon points="91,34 32,74 150,74" fill="none" stroke="url(#gold_p4)" stroke-width="2.2"/>
+          <rect x="48" y="82" width="14" height="62" rx="2" fill="#d4af37" fill-opacity="0.68"/><rect x="84" y="82" width="14" height="62" rx="2" fill="#d4af37" fill-opacity="0.68"/><rect x="120" y="82" width="14" height="62" rx="2" fill="#d4af37" fill-opacity="0.68"/>
+          <rect x="30" y="148" width="122" height="10" rx="2" fill="url(#gold_p4)"/>
+          <rect x="46" y="180" width="90" height="22" rx="11" fill="#164a46" stroke="#57cca8" stroke-width="1.2"/>
+          <path d="M78 191 L87 199 L104 184" fill="none" stroke="#a6f2db" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+      
+
+  <!-- Tactile Archival Silkscreen Grain -->
+  <rect width="1200" height="675" filter="url(#grain_p4)" pointer-events="none"/>
+
+  <!-- Double-Hairline Monograph Frame -->
+  <rect x="24" y="24" width="1152" height="627" fill="none" stroke="#d4af37" stroke-opacity="0.34" stroke-width="1.2"/>
+  <rect x="34" y="34" width="1132" height="607" fill="none" stroke="#f3e6be" stroke-opacity="0.12" stroke-width="0.8"/>
+
+  <!-- Precision Corner Registration Ticks -->
+  <g stroke="#f0d379" stroke-width="1.8" stroke-linecap="square" opacity="0.85">
+    <path d="M24 44 V24 H44"/>
+    <path d="M1156 24 H1176 V44"/>
+    <path d="M24 631 V651 H44"/>
+    <path d="M1156 651 H1176 V631"/>
+  </g>
+
+  <!-- Subtle Bottom Monograph Plate Index (positioned clear of card UI overlays) -->
+  <g font-family="Georgia, 'Times New Roman', serif" font-size="13" letter-spacing="4" fill="#d4af37" opacity="0.62">
+    <text x="58" y="616">PLATE IV</text>
+  </g>
+</svg>

@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" role="img" aria-label="PLATE VII">
+  <defs>
+    <linearGradient id="bg_p7" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#062129"/>
+      <stop offset="55%" stop-color="#03121b"/>
+      <stop offset="100%" stop-color="#000b1d"/>
+    </linearGradient>
+    <radialGradient id="glow_p7" cx="50%" cy="46%" r="48%">
+      <stop offset="0%" stop-color="#4aa68f" stop-opacity="0.24"/>
+      <stop offset="52%" stop-color="#d4af37" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#03121b" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gold_p7" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f7e29a"/>
+      <stop offset="48%" stop-color="#d4af37"/>
+      <stop offset="100%" stop-color="#9a7720"/>
+    </linearGradient>
+    <linearGradient id="ivory_p7" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#f8f2e2"/>
+      <stop offset="100%" stop-color="#cfc1a1"/>
+    </linearGradient>
+    <linearGradient id="card_p7" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#112b54"/>
+      <stop offset="100%" stop-color="#06142b"/>
+    </linearGradient>
+    <pattern id="dots_p7" width="32" height="32" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#d4af37" fill-opacity="0.12"/>
+    </pattern>
+    <pattern id="grid_p7" width="60" height="60" patternUnits="userSpaceOnUse">
+      <path d="M 60 0 L 0 0 0 60" fill="none" stroke="#d4af37" stroke-opacity="0.065" stroke-width="1"/>
+    </pattern>
+    <filter id="grain_p7" x="0%" y="0%" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.78" numOctaves="2" stitchTiles="stitch" result="noise"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0.95  0 0 0 0 0.92  0 0 0 0 0.84  0 0 0 0.035 0"/>
+    </filter>
+    
+  </defs>
+
+  <!-- Canvas & Atmospheric Glow -->
+  <rect width="1200" height="675" fill="url(#bg_p7)"/>
+  <rect width="1200" height="675" fill="url(#grid_p7)"/>
+  <rect width="1200" height="675" fill="url(#dots_p7)" opacity="0.55"/>
+  <rect width="1200" height="675" fill="url(#glow_p7)"/>
+
+  <!-- Subtle Fine-Line Horizon & Orbital Backdrop -->
+  <g opacity="0.22" stroke="#d4af37" fill="none">
+    <circle cx="600" cy="330" r="245" stroke-width="1" stroke-dasharray="3 9"/>
+    <circle cx="600" cy="330" r="320" stroke-width="0.75"/>
+    <line x1="120" y1="538" x2="1080" y2="538" stroke-width="0.8" stroke-opacity="0.55"/>
+  </g>
+
+  <!-- Bespoke Editorial Plate Illustration -->
+  
+        <!-- Elegant Stepped Arch Frame Backdrop -->
+        <path d="M310 510 V270 C310 120 890 120 890 270 V510" fill="none" stroke="url(#gold_p7)" stroke-opacity="0.3" stroke-width="1.6"/>
+        <path d="M350 510 V285 C350 165 850 165 850 285 V510" fill="#082732" fill-opacity="0.45" stroke="#4aa68f" stroke-opacity="0.28" stroke-width="1.2"/>
+
+        <!-- Center Balance Pillar -->
+        <g transform="translate(600, 145)">
+          <rect x="-6" y="18" width="12" height="335" fill="url(#gold_p7)"/>
+          <polygon points="-80,355 80,355 96,382 -96,382" fill="#103442" stroke="url(#gold_p7)" stroke-width="1.8"/>
+          <circle cx="0" cy="14" r="14" fill="url(#gold_p7)"/>
+          <!-- Balance Beam -->
+          <rect x="-245" y="42" width="490" height="8" rx="4" fill="url(#gold_p7)"/>
+
+          <!-- Left Hanging Chains & E-Commerce Parcel Box -->
+          <g transform="translate(-225, 50)">
+            <line x1="0" y1="0" x2="-58" y2="128" stroke="#d4af37" stroke-width="1.8"/>
+            <line x1="0" y1="0" x2="58" y2="128" stroke="#d4af37" stroke-width="1.8"/>
+            <path d="M-76 128 H76 C70 152 -70 152 -76 128 Z" fill="url(#gold_p7)"/>
+            <!-- Geometric Isometric Box on Pan -->
+            <g transform="translate(-44, 58)">
+              <polygon points="44,0 88,22 44,44 0,22" fill="#77cbb7" stroke="#0b313a" stroke-width="1.2"/>
+              <polygon points="0,22 44,44 44,82 0,60" fill="#3a8a78" stroke="#0b313a" stroke-width="1.2"/>
+              <polygon points="44,44 88,22 88,60 44,82" fill="#2a6b5d" stroke="#0b313a" stroke-width="1.2"/>
+              <line x1="22" y1="11" x2="66" y2="33" stroke="#f7e29a" stroke-width="4" stroke-opacity="0.75"/>
+            </g>
+          </g>
+
+          <!-- Right Hanging Chains & Indexed Claim Dossier -->
+          <g transform="translate(225, 50)">
+            <line x1="0" y1="0" x2="-58" y2="128" stroke="#d4af37" stroke-width="1.8"/>
+            <line x1="0" y1="0" x2="58" y2="128" stroke="#d4af37" stroke-width="1.8"/>
+            <path d="M-76 128 H76 C70 152 -70 152 -76 128 Z" fill="url(#gold_p7)"/>
+            <!-- Indexed Document Sheet -->
+            <g transform="translate(-46, 36)">
+              <rect x="0" y="0" width="92" height="92" rx="4" fill="url(#ivory_p7)" stroke="url(#gold_p7)" stroke-width="1.6"/>
+              <rect x="14" y="16" width="64" height="7" rx="3.5" fill="#184a54"/>
+              <rect x="14" y="32" width="52" height="5" rx="2.5" fill="#3f6c75" fill-opacity="0.5"/>
+              <rect x="14" y="46" width="64" height="5" rx="2.5" fill="#3f6c75" fill-opacity="0.4"/>
+              <circle cx="46" cy="70" r="13" fill="#4aa68f"/>
+              <path d="M40 70 L44 74 L52 65" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+          </g>
+        </g>
+
+        <!-- Clean ₹0 Filing Token Badge Bottom Accent -->
+        <g transform="translate(550, 440)">
+          <rect x="0" y="0" width="100" height="44" rx="22" fill="#0d3540" stroke="url(#gold_p7)" stroke-width="1.8"/>
+          <text x="50" y="28" text-anchor="middle" font-family="Georgia, serif" font-size="18" font-weight="bold" fill="#f7e29a">₹0 FEE</text>
+        </g>
+      
+
+  <!-- Tactile Archival Silkscreen Grain -->
+  <rect width="1200" height="675" filter="url(#grain_p7)" pointer-events="none"/>
+
+  <!-- Double-Hairline Monograph Frame -->
+  <rect x="24" y="24" width="1152" height="627" fill="none" stroke="#d4af37" stroke-opacity="0.34" stroke-width="1.2"/>
+  <rect x="34" y="34" width="1132" height="607" fill="none" stroke="#f3e6be" stroke-opacity="0.12" stroke-width="0.8"/>
+
+  <!-- Precision Corner Registration Ticks -->
+  <g stroke="#f0d379" stroke-width="1.8" stroke-linecap="square" opacity="0.85">
+    <path d="M24 44 V24 H44"/>
+    <path d="M1156 24 H1176 V44"/>
+    <path d="M24 631 V651 H44"/>
+    <path d="M1156 651 H1176 V631"/>
+  </g>
+
+  <!-- Subtle Bottom Monograph Plate Index (positioned clear of card UI overlays) -->
+  <g font-family="Georgia, 'Times New Roman', serif" font-size="13" letter-spacing="4" fill="#d4af37" opacity="0.62">
+    <text x="58" y="616">PLATE VII</text>
+  </g>
+</svg>

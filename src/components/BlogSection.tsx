@@ -53,7 +53,7 @@ export default function BlogSection({
   const [activeCategory, setActiveCategory] = useState<string>("All");
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState<"newest" | "comments" | "likes">("newest");
-  const [showAll, setShowAll] = useState(false);
+  const [showAll, setShowAll] = useState(true);
 
   // Client interaction states
   const [likedPostIds, setLikedPostIds] = useState<Record<string, boolean>>(() => {
@@ -339,14 +339,14 @@ export default function BlogSection({
                 <div>
                   {/* Cover Image */}
                   {post.imageUrl && (
-                    <div className="h-44 w-full overflow-hidden relative bg-[#000c1e]">
+                    <div className="aspect-[16/9] w-full overflow-hidden relative bg-[#000c1e]">
                       <img
                         src={post.imageUrl}
                         alt={post.title}
-                        className="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-500"
+                        className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
                         referrerPolicy="no-referrer"
                       />
-                      <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#001a4d] to-transparent" />
+                      <div className="absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-[#001a4d]/85 to-transparent pointer-events-none" />
                       {post.category && (
                         <span className="absolute top-3 left-3 px-2 py-0.5 bg-[#001233]/90 border border-[#d4af37]/40 text-[#ffd754] text-[9px] font-mono uppercase tracking-wider rounded-sm font-bold">
                           {post.category}
@@ -538,11 +538,11 @@ export default function BlogSection({
                 </h3>
 
                 {selectedPost.imageUrl && (
-                  <div className="rounded-sm overflow-hidden border border-[#d4af37]/25 h-56 sm:h-80 w-full relative">
+                  <div className="rounded-sm overflow-hidden border border-[#d4af37]/25 aspect-[16/9] w-full max-h-[380px] relative bg-[#000b1d]">
                     <img
                       src={selectedPost.imageUrl}
                       alt={selectedPost.title}
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-contain"
                       referrerPolicy="no-referrer"
                     />
                   </div>
@@ -726,7 +726,7 @@ export default function BlogSection({
                             </button>
                           </div>
 
-                          {/* Nested Desk Reply */}
+                          {/* Community Reader Reply */}
                           {comment.reply && (
                             <div className="mt-2.5 ml-3 sm:ml-6 pl-3.5 border-l-2 border-[#d4af37]/50 bg-[#001a4d]/50 p-3 rounded-r-sm space-y-1">
                               <div className="flex items-center justify-between text-[10px] font-mono text-[#ffd754]">

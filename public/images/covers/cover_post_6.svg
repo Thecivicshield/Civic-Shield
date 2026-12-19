@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" role="img" aria-label="PLATE VI">
+  <defs>
+    <linearGradient id="bg_p6" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1c1830"/>
+      <stop offset="55%" stop-color="#0b0e20"/>
+      <stop offset="100%" stop-color="#000b1d"/>
+    </linearGradient>
+    <radialGradient id="glow_p6" cx="50%" cy="46%" r="48%">
+      <stop offset="0%" stop-color="#d48d7a" stop-opacity="0.24"/>
+      <stop offset="52%" stop-color="#d4af37" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#0b0e20" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gold_p6" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f7e29a"/>
+      <stop offset="48%" stop-color="#d4af37"/>
+      <stop offset="100%" stop-color="#9a7720"/>
+    </linearGradient>
+    <linearGradient id="ivory_p6" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#f8f2e2"/>
+      <stop offset="100%" stop-color="#cfc1a1"/>
+    </linearGradient>
+    <linearGradient id="card_p6" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#112b54"/>
+      <stop offset="100%" stop-color="#06142b"/>
+    </linearGradient>
+    <pattern id="dots_p6" width="32" height="32" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#d4af37" fill-opacity="0.12"/>
+    </pattern>
+    <pattern id="grid_p6" width="60" height="60" patternUnits="userSpaceOnUse">
+      <path d="M 60 0 L 0 0 0 60" fill="none" stroke="#d4af37" stroke-opacity="0.065" stroke-width="1"/>
+    </pattern>
+    <filter id="grain_p6" x="0%" y="0%" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.78" numOctaves="2" stitchTiles="stitch" result="noise"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0.95  0 0 0 0 0.92  0 0 0 0 0.84  0 0 0 0.035 0"/>
+    </filter>
+    
+  </defs>
+
+  <!-- Canvas & Atmospheric Glow -->
+  <rect width="1200" height="675" fill="url(#bg_p6)"/>
+  <rect width="1200" height="675" fill="url(#grid_p6)"/>
+  <rect width="1200" height="675" fill="url(#dots_p6)" opacity="0.55"/>
+  <rect width="1200" height="675" fill="url(#glow_p6)"/>
+
+  <!-- Subtle Fine-Line Horizon & Orbital Backdrop -->
+  <g opacity="0.22" stroke="#d4af37" fill="none">
+    <circle cx="600" cy="330" r="245" stroke-width="1" stroke-dasharray="3 9"/>
+    <circle cx="600" cy="330" r="320" stroke-width="0.75"/>
+    <line x1="120" y1="538" x2="1080" y2="538" stroke-width="0.8" stroke-opacity="0.55"/>
+  </g>
+
+  <!-- Bespoke Editorial Plate Illustration -->
+  
+        <!-- Protective Luminous Dome Arc -->
+        <g transform="translate(600, 495)">
+          <path d="M-310 0 A310 310 0 0 1 310 0" fill="#d48d7a" fill-opacity="0.06" stroke="url(#gold_p6)" stroke-width="2"/>
+          <path d="M-255 0 A255 255 0 0 1 255 0" fill="none" stroke="#d48d7a" stroke-opacity="0.42" stroke-width="1.4" stroke-dasharray="6 9"/>
+          <path d="M-195 0 A195 195 0 0 1 195 0" fill="#f7d59c" fill-opacity="0.04" stroke="#f3e6be" stroke-opacity="0.22" stroke-width="1"/>
+        </g>
+
+        <!-- Graceful Crescent Moon Upper Right -->
+        <g transform="translate(765, 165)">
+          <path d="M55 0 A62 62 0 1 0 105 94 A50 50 0 1 1 55 0 Z" fill="url(#gold_p6)" opacity="0.92"/>
+        </g>
+
+        <!-- Subtle Starlight Constellation -->
+        <g fill="#f7e29a" opacity="0.7">
+          <circle cx="330" cy="185" r="2.8"/>
+          <circle cx="405" cy="142" r="2"/>
+          <circle cx="470" cy="175" r="3.2"/>
+          <circle cx="710" cy="138" r="2.2"/>
+          <circle cx="885" cy="240" r="2.6"/>
+          <circle cx="285" cy="295" r="2"/>
+          <path d="M330 185 L405 142 L470 175" stroke="#f7e29a" stroke-opacity="0.22" stroke-width="1" fill="none"/>
+        </g>
+
+        <!-- Minimalist Street Lamp Silhouette & Warm Halo -->
+        <g transform="translate(565, 185)">
+          <circle cx="35" cy="48" r="88" fill="#f7d59c" fill-opacity="0.1"/>
+          <circle cx="35" cy="48" r="46" fill="#f7d59c" fill-opacity="0.18"/>
+          <!-- Lamp Post -->
+          <rect x="31" y="76" width="8" height="236" fill="url(#gold_p6)"/>
+          <path d="M12 312 H58 L64 328 H6 Z" fill="#2b2740" stroke="url(#gold_p6)" stroke-width="1.5"/>
+          <!-- Lantern Head -->
+          <polygon points="15,62 55,62 46,24 24,24" fill="#fbe8ba" stroke="url(#gold_p6)" stroke-width="2"/>
+          <path d="M10 62 H60" stroke="url(#gold_p6)" stroke-width="3" stroke-linecap="round"/>
+          <path d="M35 12 L22 24 H48 Z" fill="url(#gold_p6)"/>
+        </g>
+
+        <!-- Elegant City Archways Horizon -->
+        <g fill="#16142a" stroke="#d48d7a" stroke-opacity="0.32" stroke-width="1.2">
+          <rect x="260" y="385" width="90" height="128" rx="4"/>
+          <rect x="358" y="352" width="110" height="161" rx="4"/>
+          <rect x="732" y="362" width="112" height="151" rx="4"/>
+          <rect x="852" y="395" width="90" height="118" rx="4"/>
+          <!-- Arched Windows -->
+          <path d="M398 440 V410 A15 15 0 0 1 428 410 V440 Z" fill="#d48d7a" fill-opacity="0.3"/>
+          <path d="M773 445 V415 A15 15 0 0 1 803 415 V445 Z" fill="#f7e29a" fill-opacity="0.28"/>
+        </g>
+        <line x1="210" y1="513" x2="990" y2="513" stroke="url(#gold_p6)" stroke-opacity="0.65" stroke-width="2"/>
+
+        <!-- Minimal Emergency Ring Icons Flanking Lamp -->
+        <g transform="translate(260, 232)">
+          <circle cx="0" cy="0" r="30" fill="#231c36" stroke="#d48d7a" stroke-width="1.5"/>
+          <text x="0" y="6" text-anchor="middle" font-family="Georgia, serif" font-size="17" fill="#f7e29a">112</text>
+        </g>
+        <g transform="translate(940, 232)">
+          <circle cx="0" cy="0" r="30" fill="#231c36" stroke="#d48d7a" stroke-width="1.5"/>
+          <text x="0" y="6" text-anchor="middle" font-family="Georgia, serif" font-size="17" fill="#f7e29a">181</text>
+        </g>
+      
+
+  <!-- Tactile Archival Silkscreen Grain -->
+  <rect width="1200" height="675" filter="url(#grain_p6)" pointer-events="none"/>
+
+  <!-- Double-Hairline Monograph Frame -->
+  <rect x="24" y="24" width="1152" height="627" fill="none" stroke="#d4af37" stroke-opacity="0.34" stroke-width="1.2"/>
+  <rect x="34" y="34" width="1132" height="607" fill="none" stroke="#f3e6be" stroke-opacity="0.12" stroke-width="0.8"/>
+
+  <!-- Precision Corner Registration Ticks -->
+  <g stroke="#f0d379" stroke-width="1.8" stroke-linecap="square" opacity="0.85">
+    <path d="M24 44 V24 H44"/>
+    <path d="M1156 24 H1176 V44"/>
+    <path d="M24 631 V651 H44"/>
+    <path d="M1156 651 H1176 V631"/>
+  </g>
+
+  <!-- Subtle Bottom Monograph Plate Index (positioned clear of card UI overlays) -->
+  <g font-family="Georgia, 'Times New Roman', serif" font-size="13" letter-spacing="4" fill="#d4af37" opacity="0.62">
+    <text x="58" y="616">PLATE VI</text>
+  </g>
+</svg>

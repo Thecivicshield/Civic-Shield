@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" role="img" aria-label="PLATE IX">
+  <defs>
+    <linearGradient id="bg_p9" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#041633"/>
+      <stop offset="55%" stop-color="#020c1f"/>
+      <stop offset="100%" stop-color="#000b1d"/>
+    </linearGradient>
+    <radialGradient id="glow_p9" cx="50%" cy="46%" r="48%">
+      <stop offset="0%" stop-color="#4e8ed4" stop-opacity="0.24"/>
+      <stop offset="52%" stop-color="#d4af37" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#020c1f" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gold_p9" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f7e29a"/>
+      <stop offset="48%" stop-color="#d4af37"/>
+      <stop offset="100%" stop-color="#9a7720"/>
+    </linearGradient>
+    <linearGradient id="ivory_p9" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#f8f2e2"/>
+      <stop offset="100%" stop-color="#cfc1a1"/>
+    </linearGradient>
+    <linearGradient id="card_p9" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#112b54"/>
+      <stop offset="100%" stop-color="#06142b"/>
+    </linearGradient>
+    <pattern id="dots_p9" width="32" height="32" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#d4af37" fill-opacity="0.12"/>
+    </pattern>
+    <pattern id="grid_p9" width="60" height="60" patternUnits="userSpaceOnUse">
+      <path d="M 60 0 L 0 0 0 60" fill="none" stroke="#d4af37" stroke-opacity="0.065" stroke-width="1"/>
+    </pattern>
+    <filter id="grain_p9" x="0%" y="0%" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.78" numOctaves="2" stitchTiles="stitch" result="noise"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0.95  0 0 0 0 0.92  0 0 0 0 0.84  0 0 0 0.035 0"/>
+    </filter>
+    
+  </defs>
+
+  <!-- Canvas & Atmospheric Glow -->
+  <rect width="1200" height="675" fill="url(#bg_p9)"/>
+  <rect width="1200" height="675" fill="url(#grid_p9)"/>
+  <rect width="1200" height="675" fill="url(#dots_p9)" opacity="0.55"/>
+  <rect width="1200" height="675" fill="url(#glow_p9)"/>
+
+  <!-- Subtle Fine-Line Horizon & Orbital Backdrop -->
+  <g opacity="0.22" stroke="#d4af37" fill="none">
+    <circle cx="600" cy="330" r="245" stroke-width="1" stroke-dasharray="3 9"/>
+    <circle cx="600" cy="330" r="320" stroke-width="0.75"/>
+    <line x1="120" y1="538" x2="1080" y2="538" stroke-width="0.8" stroke-opacity="0.55"/>
+  </g>
+
+  <!-- Bespoke Editorial Plate Illustration -->
+  
+        <!-- Concentric Privacy Shield Rings -->
+        <g transform="translate(600, 332)" fill="none">
+          <circle r="215" stroke="#4e8ed4" stroke-opacity="0.32" stroke-width="1.5"/>
+          <circle r="178" stroke="url(#gold_p9)" stroke-opacity="0.4" stroke-width="1.4" stroke-dasharray="10 8"/>
+          <circle r="142" stroke="#69a5e6" stroke-opacity="0.28" stroke-width="1.2"/>
+          <!-- Circuit Traces Left & Right -->
+          <g stroke="#d4af37" stroke-opacity="0.4" stroke-width="1.5">
+            <path d="M-215 -40 H-320 L-360 -80 H-430"/>
+            <circle cx="-434" cy="-80" r="5" fill="#d4af37"/>
+            <path d="M-215 45 H-345 L-385 85 H-455"/>
+            <circle cx="-459" cy="85" r="5" fill="#4e8ed4"/>
+            <path d="M215 -40 H320 L360 -80 H430"/>
+            <circle cx="434" cy="-80" r="5" fill="#d4af37"/>
+            <path d="M215 45 H345 L385 85 H455"/>
+            <circle cx="459" cy="85" r="5" fill="#4e8ed4"/>
+          </g>
+        </g>
+
+        <!-- Minimal Smartphone Silhouette -->
+        <g transform="translate(490, 118)">
+          <rect x="0" y="0" width="220" height="432" rx="34" fill="url(#card_p9)" stroke="url(#gold_p9)" stroke-width="2.6"/>
+          <rect x="14" y="14" width="192" height="404" rx="22" fill="#05162f" stroke="#4e8ed4" stroke-opacity="0.4" stroke-width="1"/>
+          <rect x="78" y="26" width="64" height="6" rx="3" fill="#1e3c66"/>
+
+          <!-- Architectural Padlock Centerpiece -->
+          <g transform="translate(46, 128)">
+            <!-- Shackle -->
+            <path d="M32 68 V42 C32 10 96 10 96 42 V68" fill="none" stroke="url(#gold_p9)" stroke-width="11" stroke-linecap="round"/>
+            <!-- Lock Body -->
+            <rect x="0" y="64" width="128" height="106" rx="18" fill="#102b52" stroke="url(#gold_p9)" stroke-width="2.6"/>
+            <rect x="12" y="76" width="104" height="82" rx="12" fill="none" stroke="#6aa5e8" stroke-opacity="0.3" stroke-width="1"/>
+            <!-- Keyhole Light -->
+            <circle cx="64" cy="108" r="14" fill="url(#gold_p9)"/>
+            <polygon points="56,116 72,116 76,144 52,144" fill="url(#gold_p9)"/>
+          </g>
+
+          <!-- Subtle Encrypted Signal Dots -->
+          <g fill="#d4af37" opacity="0.72">
+            <circle cx="68" cy="340" r="6"/>
+            <circle cx="96" cy="340" r="6"/>
+            <circle cx="124" cy="340" r="6"/>
+            <circle cx="152" cy="340" r="6"/>
+          </g>
+          <rect x="64" y="366" width="92" height="6" rx="3" fill="#69a5e6" fill-opacity="0.42"/>
+        </g>
+
+        <!-- Ornamental Shield Crest Top Corner Nodes -->
+        <g stroke="#d4af37" stroke-opacity="0.45" fill="none" stroke-width="1.4">
+          <path d="M220 180 L255 194 V224 C255 244 239 258 220 266 C201 258 185 244 185 224 V194 Z"/>
+          <path d="M980 410 L1015 424 V454 C1015 474 999 488 980 496 C961 488 945 474 945 454 V424 Z"/>
+        </g>
+      
+
+  <!-- Tactile Archival Silkscreen Grain -->
+  <rect width="1200" height="675" filter="url(#grain_p9)" pointer-events="none"/>
+
+  <!-- Double-Hairline Monograph Frame -->
+  <rect x="24" y="24" width="1152" height="627" fill="none" stroke="#d4af37" stroke-opacity="0.34" stroke-width="1.2"/>
+  <rect x="34" y="34" width="1132" height="607" fill="none" stroke="#f3e6be" stroke-opacity="0.12" stroke-width="0.8"/>
+
+  <!-- Precision Corner Registration Ticks -->
+  <g stroke="#f0d379" stroke-width="1.8" stroke-linecap="square" opacity="0.85">
+    <path d="M24 44 V24 H44"/>
+    <path d="M1156 24 H1176 V44"/>
+    <path d="M24 631 V651 H44"/>
+    <path d="M1156 651 H1176 V631"/>
+  </g>
+
+  <!-- Subtle Bottom Monograph Plate Index (positioned clear of card UI overlays) -->
+  <g font-family="Georgia, 'Times New Roman', serif" font-size="13" letter-spacing="4" fill="#d4af37" opacity="0.62">
+    <text x="58" y="616">PLATE IX</text>
+  </g>
+</svg>

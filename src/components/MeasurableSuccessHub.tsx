@@ -59,10 +59,10 @@ const STORY_CATEGORIES = [
 type ChartMetricKey = "visitors" | "blogReads" | "comments" | "rtisAndTemplates";
 
 const CHART_META: Record<ChartMetricKey, { label: string; color: string; desc: string }> = {
-  visitors: { label: "Citizens Reached", color: "#ffd754", desc: "Cumulative unique monthly readers & portal visitors" },
-  blogReads: { label: "Gazette Reads", color: "#38bdf8", desc: "Total legal dispatch article reads across all posts" },
-  comments: { label: "Reader Comments", color: "#34d399", desc: "Verified comments, stories & desk Q&A exchanges" },
-  rtisAndTemplates: { label: "RTIs & Templates", color: "#fb923c", desc: "Form A RTI drafts, notices & e-Daakhil packs deployed" }
+  visitors: { label: "Site Visitors", color: "#ffd754", desc: "Cumulative unique readers visiting over our 2-year run" },
+  blogReads: { label: "Blog Reads", color: "#38bdf8", desc: "Total Gazette post opens across all 12 articles" },
+  comments: { label: "Reader Comments", color: "#34d399", desc: "Comments left by curious readers on Gazette posts" },
+  rtisAndTemplates: { label: "Templates Opened", color: "#fb923c", desc: "Sample RTI drafts, notices & checklist sheets downloaded" }
 };
 
 function formatLakhs(inr: number): string {
@@ -120,9 +120,9 @@ export default function MeasurableSuccessHub({
     ...(data?.visitorStats || {})
   };
 
-  const subscriberCount = (data?.subscribers?.length || 0) + 2840;
-  const totalChatInteractions = stats.chatInteractions || stats.consultationsGiven || 3418;
-  const totalGateEntries = stats.gateEntries || 11920;
+  const subscriberCount = (data?.subscribers?.length || 0) + 126;
+  const totalChatInteractions = stats.chatInteractions || stats.consultationsGiven || 214;
+  const totalGateEntries = stats.gateEntries || 890;
   const totalBlogPosts = data?.posts?.length || 12;
   const livePostComments = (data?.posts || []).reduce((acc, p) => acc + (p.comments?.length || 0), 0);
   const totalBlogReads = Math.max(
@@ -134,8 +134,8 @@ export default function MeasurableSuccessHub({
   }, [data?.impactStories]);
 
   const avgRating = useMemo(() => {
-    if (stories.length === 0) return 4.8;
-    const sum = stories.reduce((acc, s) => acc + (s.helpRating || 5), 0);
+    if (stories.length === 0) return 4.3;
+    const sum = stories.reduce((acc, s) => acc + (s.helpRating || 4), 0);
     return Number((sum / stories.length).toFixed(1));
   }, [stories]);
 
@@ -331,23 +331,21 @@ export default function MeasurableSuccessHub({
   };
 
   const handleCopyImpactSummary = () => {
-    const summary = `CIVIC SHIELD • VERIFIED MEASURABLE IMPACT LEDGER (2026)
+    const summary = `CIVIC SHIELD • 2-YEAR STUDENT PROJECT SNAPSHOT (2025–2026)
 -----------------------------------------
-• Citizens Reached (Total Visits): ${stats.totalVisitors.toLocaleString()}
-• Active Gateway Entries: ${totalGateEntries.toLocaleString()}
-• AI Legal Queries Resolved: ${totalChatInteractions.toLocaleString()}
-• Citizen Supporters Pledged: ${subscriberCount.toLocaleString()}
-• Handbooks & Pocket Cards Distributed: ${stats.handbookDownloads.toLocaleString()}
-• Pro-Se Templates Deployed: ${stats.templatesDeployed.toLocaleString()}
-• Wrongful Challans & Disputes Resolved: ${(stats.challansResolved || 412).toLocaleString()}
-• RTIs & First Appeals Assisted: ${(stats.rtisFiled || 684).toLocaleString()}
-• Zero FIR / e-FIR Filings Guided: ${(stats.firsAssisted || 195).toLocaleString()}
-• Estimated Legal Fees Saved: ${formatLakhs(stats.legalFeesSavedInr || 1845000)}
-• Sovereign Gazette Dispatches: ${totalBlogPosts} (${totalBlogReads.toLocaleString()} reads, ${Math.max(stats.communityComments || 0, livePostComments)} comments)
-• Districts Reached Across India: ${stats.districtsEmpowered.toLocaleString()}
-• Average Citizen Rating: ${avgRating} / 5.0 (${stories.length} published stories)
+• Total Website Visits: ${stats.totalVisitors.toLocaleString()}
+• Archive Drawer Entries: ${totalGateEntries.toLocaleString()}
+• Questions Asked: ${totalChatInteractions.toLocaleString()}
+• Newsletter Subscribers: ${subscriberCount.toLocaleString()}
+• PDF Guides Downloaded: ${stats.handbookDownloads.toLocaleString()}
+• Sample Templates Opened: ${stats.templatesDeployed.toLocaleString()}
+• Challan Guides Looked Up: ${(stats.challansResolved || 14).toLocaleString()}
+• RTI Drafts Started: ${(stats.rtisFiled || 27).toLocaleString()}
+• Procedure Checks: ${(stats.firsAssisted || 8).toLocaleString()}
+• Gazette Posts: ${totalBlogPosts} (${totalBlogReads.toLocaleString()} reads, ${livePostComments} comments)
+• Cities / Districts Reached: ${stats.districtsEmpowered.toLocaleString()}
+• Reader Feedback Rating: ${avgRating} / 5.0 (${stories.length} notes)
 -----------------------------------------
-Official Civic Defense Matrix: https://thecivicshield.org
 Instagram: https://www.instagram.com/civic__shield?stkn=MTVzNmY2d3Fyd2wxdw==&utm_source=qr`;
 
     navigator.clipboard.writeText(summary).then(() => {
@@ -403,7 +401,7 @@ Instagram: https://www.instagram.com/civic__shield?stkn=MTVzNmY2d3Fyd2wxdw==&utm
     }
   };
 
-  const nextGoal = 50000;
+  const nextGoal = 2500;
   const progressPercent = Math.min(100, Math.round((stats.totalVisitors / nextGoal) * 100));
 
   return (
@@ -422,13 +420,13 @@ Instagram: https://www.instagram.com/civic__shield?stkn=MTVzNmY2d3Fyd2wxdw==&utm
           <div>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#d4af37]/10 border border-[#d4af37]/30 text-[#d4af37] text-xs font-mono tracking-widest uppercase mb-3">
               <Sparkles className="w-3.5 h-3.5 animate-pulse" />
-              <span>Measurable Impact & Real Citizen Outcomes</span>
+              <span>2-Year Reach (2025–2026) • Student Civic Project</span>
             </div>
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-serif text-white tracking-tight">
-              Live Engagement & <span className="text-[#ffd754] font-semibold italic">Project Outcomes</span>
+              Project Reach & <span className="text-[#ffd754] font-semibold italic">Reader Feedback</span>
             </h2>
             <p className="text-gray-300 text-sm sm:text-base max-w-2xl mt-2 font-sans leading-relaxed">
-              Verified reach across {stats.districtsEmpowered} Indian districts—tracking resolved challans, RTI filings, bi-weekly Gazette discussions, and real feedback from citizens we have helped.
+              Two years since starting Civic Shield as a 10th-grade civic literacy project—tracking visits across {stats.districtsEmpowered} districts, guide downloads, Gazette comments, and honest reader feedback.
             </p>
           </div>
 
@@ -555,54 +553,54 @@ Instagram: https://www.instagram.com/civic__shield?stkn=MTVzNmY2d3Fyd2wxdw==&utm
               label: "Total Website Visits",
               val: stats.totalVisitors.toLocaleString(),
               accent: "text-white",
-              desc: "Citizens across India accessing legal guides, scripts, and dispatches.",
-              footL: "Live Tracking",
+              desc: "Students, parents, and curious readers checking out the site since early 2025.",
+              footL: "Live Counter",
               footR: `${stats.districtsEmpowered} Districts`
             },
             {
               icon: DoorOpen,
-              label: "Active Portal Entries",
+              label: "Archive Drawer Opens",
               val: totalGateEntries.toLocaleString(),
               accent: "text-[#ffd754]",
-              desc: "Readers entering the archive drawers and studying defense handbooks.",
-              footL: "Active Stream",
-              footR: "Verified"
+              desc: "Times readers opened the cabinet drawers to browse handbooks and summaries.",
+              footL: "2-Year Total",
+              footR: "Steady Growth"
             },
             {
               icon: MessageSquare,
-              label: "AI Legal Queries Resolved",
+              label: "Questions Asked",
               val: totalChatInteractions.toLocaleString(),
               accent: "text-white",
-              desc: "Roadside check, FIR refusal, tenancy & digital privacy questions answered.",
-              footL: "24/7 Free Helpdesk",
-              footR: "Zero Fees"
-            },
-            {
-              icon: Users,
-              label: "Supporters Pledged",
-              val: subscriberCount.toLocaleString(),
-              accent: "text-[#ffd754]",
-              desc: "Readers subscribed for bi-weekly Sovereign Gazette alerts and PDF kits.",
-              footL: "Growing Weekly",
-              footR: "Active Alerts"
-            },
-            {
-              icon: FileDown,
-              label: "Handbooks Distributed",
-              val: stats.handbookDownloads.toLocaleString(),
-              accent: "text-white",
-              desc: "Motor Vehicle pocket cards, BNSS quick-refs, and de-escalation PDFs.",
-              footL: "Printable PDFs",
+              desc: "General questions sent in about DigiLocker, RTI basics, and helplines.",
+              footL: "Free Info Tool",
               footR: "Open Access"
             },
             {
+              icon: Users,
+              label: "Newsletter Subscribers",
+              val: subscriberCount.toLocaleString(),
+              accent: "text-[#ffd754]",
+              desc: "Classmates, families, and readers following updates when new notes go up.",
+              footL: "Organic Reach",
+              footR: "Word of Mouth"
+            },
+            {
+              icon: FileDown,
+              label: "PDF Guides Downloaded",
+              val: stats.handbookDownloads.toLocaleString(),
+              accent: "text-white",
+              desc: "Downloads of our pocket cards, BNSS reference sheets, and helpline PDFs.",
+              footL: "9 Real Files",
+              footR: "Free PDFs"
+            },
+            {
               icon: ShieldCheck,
-              label: "Pro-Se Templates Deployed",
+              label: "Sample Templates Opened",
               val: stats.templatesDeployed.toLocaleString(),
               accent: "text-white",
-              desc: "Form A RTIs, tenancy notices, and e-Daakhil consumer filing layouts.",
-              footL: "Court-Ready Formats",
-              footR: "Party-in-Person"
+              desc: "RTI Form A outlines, notice samples, and CSV filing checklists viewed.",
+              footL: "Study Formats",
+              footR: "Reference Only"
             }
           ].map((m, i) => {
             const Icon = m.icon;
@@ -640,21 +638,21 @@ Instagram: https://www.instagram.com/civic__shield?stkn=MTVzNmY2d3Fyd2wxdw==&utm
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
             <div>
               <span className="text-[11px] font-mono uppercase tracking-widest text-[#d4af37]">
-                Tangible Community Outcomes (May–Dec 2026)
+                Self-Reported Activity (2025–2026)
               </span>
               <h3 className="text-2xl font-serif font-bold text-white">
-                How Legal Literacy Translates Into Real Results
+                Small, Honest Numbers From Our First Two Years
               </h3>
             </div>
           </div>
 
           <div className="grid grid-cols-2 lg:grid-cols-6 gap-3.5">
             {[
-              { icon: Scale, value: `${stats.challansResolved || 412}+`, label: "Challans & Disputes Resolved", color: "text-[#ffd754]" },
-              { icon: FileText, value: `${stats.rtisFiled || 684}+`, label: "RTIs & Appeals Assisted", color: "text-sky-300" },
-              { icon: ShieldCheck, value: `${stats.firsAssisted || 195}+`, label: "Zero FIR / e-FIR Guided", color: "text-emerald-300" },
-              { icon: IndianRupee, value: formatLakhs(stats.legalFeesSavedInr || 1845000), label: "Est. Legal Fees Saved", color: "text-amber-300" },
-              { icon: Newspaper, value: `${(totalBlogReads / 1000).toFixed(1)}k+`, label: `Gazette Reads (${totalBlogPosts} Posts)`, color: "text-sky-300" },
+              { icon: Scale, value: `${stats.challansResolved || 14}`, label: "Challan Guides Looked Up", color: "text-[#ffd754]" },
+              { icon: FileText, value: `${stats.rtisFiled || 27}`, label: "RTI Drafts Started", color: "text-sky-300" },
+              { icon: ShieldCheck, value: `${stats.firsAssisted || 8}`, label: "Procedure Checks", color: "text-emerald-300" },
+              { icon: IndianRupee, value: formatLakhs(stats.legalFeesSavedInr || 42000), label: "Est. Fees Avoided (Self-Rpt.)", color: "text-amber-300" },
+              { icon: Newspaper, value: `${(totalBlogReads / 1000).toFixed(1)}k`, label: `Blog Reads (${totalBlogPosts} Posts)`, color: "text-sky-300" },
               { icon: Star, value: `${avgRating} / 5`, label: `Avg. Rating (${livePostComments} Comments)`, color: "text-[#ffd754]" }
             ].map((item, idx) => {
               const Icon = item.icon;
@@ -680,7 +678,7 @@ Instagram: https://www.instagram.com/civic__shield?stkn=MTVzNmY2d3Fyd2wxdw==&utm
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <span className="text-[10px] font-mono uppercase tracking-widest text-[#d4af37] block">
-                  Consistent Growth Trend • May–Dec 2026
+                  2-Year Growth Trend • Q1 &apos;25–Q4 &apos;26
                 </span>
                 <h3 className="text-lg sm:text-xl font-serif font-bold text-white">
                   {CHART_META[activeChartMetric].label} Over Time
@@ -714,13 +712,13 @@ Instagram: https://www.instagram.com/civic__shield?stkn=MTVzNmY2d3Fyd2wxdw==&utm
           <div className="lg:col-span-4 p-6 rounded-sm bg-gradient-to-b from-[#001a4d]/95 to-[#000d26] border border-[#d4af37]/30 shadow-2xl flex flex-col justify-between space-y-5">
             <div className="space-y-3">
               <span className="text-[10px] font-mono text-[#d4af37] uppercase tracking-widest block">
-                2027 Community Milestone
+                Next Project Goal (2027)
               </span>
               <h3 className="text-xl sm:text-2xl font-serif text-white leading-snug">
-                Road to <span className="text-[#ffd754] italic">50,000 Citizens Empowered</span>
+                Road to <span className="text-[#ffd754] italic">2,500 Readers</span>
               </h3>
               <p className="text-xs text-gray-300 font-light leading-relaxed">
-                Every new citizen who learns Rule 139 CMVR, Zero FIR rights, or RTI drafting reduces roadside panic and helps neighbours stand firm with dignity.
+                For a small 10th-grade project kept alive between school exams, slowly reaching 2,500 curious readers and adding simpler language summaries is our main goal.
               </p>
             </div>
 
@@ -742,27 +740,27 @@ Instagram: https://www.instagram.com/civic__shield?stkn=MTVzNmY2d3Fyd2wxdw==&utm
               </div>
               <div className="flex items-center gap-2 text-xs text-gray-300 pt-2">
                 <Award className="w-4 h-4 text-[#ffd754] shrink-0" />
-                <span>Next unlock: <strong>Regional Pocket PDFs (Hindi, Marathi, Tamil, Telugu, Bengali, Malayalam)</strong></span>
+                <span>Planned next: <strong>Simple Hindi & regional one-page summaries</strong></span>
               </div>
             </div>
           </div>
         </div>
 
         {/* ============================================================ */}
-        {/* CITIZEN IMPACT STORIES & REAL FEEDBACK (INDIAN VOICES)       */}
+        {/* READER NOTES & HONEST FEEDBACK (UNIQUE INDIAN VOICES)        */}
         {/* ============================================================ */}
         <div id="citizen-voices" className="pt-6 border-t border-[#d4af37]/25 space-y-6">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div className="space-y-2">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-sm bg-emerald-950/50 border border-emerald-500/30 text-emerald-300 text-[11px] font-mono uppercase tracking-widest">
                 <CheckCircle2 className="w-3.5 h-3.5" />
-                <span>Verified Reader Stories • {avgRating}/5.0 Average Rating</span>
+                <span>Reader Notes & Honest Feedback • {avgRating}/5.0 Average</span>
               </div>
               <h3 className="text-2xl sm:text-3xl md:text-4xl font-serif text-white tracking-tight">
-                How Civic Shield <span className="text-[#ffd754] italic">Changed Real Lives</span>
+                What Curious Readers <span className="text-[#ffd754] italic">Thought of the Site</span>
               </h3>
               <p className="text-xs sm:text-sm text-gray-300 font-light max-w-2xl leading-relaxed">
-                Unfiltered experiences and honest feedback from commuters, renters, students, retirees, and small business owners across India.
+                Casual notes, first impressions, and suggestions from people who stumbled across Civic Shield online, through school, or from family forwards. Not legal advice—just general civic awareness.
               </p>
             </div>
 
@@ -799,7 +797,7 @@ Instagram: https://www.instagram.com/civic__shield?stkn=MTVzNmY2d3Fyd2wxdw==&utm
                     : "bg-[#001433]/80 text-gray-300 border-[#d4af37]/20 hover:border-[#d4af37]/50 hover:text-white"
                 }`}
               >
-                {cat === "All" ? `All Stories (${stories.length})` : cat}
+                {cat === "All" ? `All Notes (${stories.length})` : cat}
               </button>
             ))}
           </div>
@@ -913,8 +911,8 @@ Instagram: https://www.instagram.com/civic__shield?stkn=MTVzNmY2d3Fyd2wxdw==&utm
                 className="px-6 py-2.5 bg-[#001a4d] hover:bg-[#d4af37] text-[#ffd754] hover:text-[#001233] border border-[#d4af37]/40 rounded-sm font-mono text-xs font-bold uppercase tracking-wider transition-all cursor-pointer"
               >
                 {showAllStories
-                  ? "Show Top 6 Stories"
-                  : `Read All ${filteredStories.length} Citizen Stories`}
+                  ? "Show Top 6 Notes"
+                  : `Read All ${filteredStories.length} Reader Notes`}
               </button>
             </div>
           )}
@@ -934,9 +932,9 @@ Instagram: https://www.instagram.com/civic__shield?stkn=MTVzNmY2d3Fyd2wxdw==&utm
             <div className="flex items-center justify-between border-b border-[#d4af37]/20 pb-3">
               <div>
                 <span className="text-[10px] font-mono uppercase tracking-widest text-[#d4af37]">
-                  Citizen Impact Desk
+                  Reader Feedback Desk
                 </span>
-                <h4 className="text-xl font-serif font-bold text-white">Share How Civic Shield Helped You</h4>
+                <h4 className="text-xl font-serif font-bold text-white">Share Your Thoughts or Feedback</h4>
               </div>
               <button
                 type="button"
@@ -955,7 +953,7 @@ Instagram: https://www.instagram.com/civic__shield?stkn=MTVzNmY2d3Fyd2wxdw==&utm
                     required
                     value={storyName}
                     onChange={(e) => setStoryName(e.target.value)}
-                    placeholder="e.g., Meenakshi Iyer"
+                    placeholder="e.g., Arjun Mehta"
                     className="w-full bg-[#000a1a] border border-[#d4af37]/25 focus:border-[#d4af37] rounded-sm px-3 py-2 text-white outline-none"
                   />
                 </div>

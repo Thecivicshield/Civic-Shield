@@ -1193,8 +1193,8 @@ export default function App() {
         >
           <IntroGate 
             onEnter={handleEnterWebsite} 
-            visitorCount={data?.visitorStats?.totalVisitors || 14892}
-            subscriberCount={(data?.subscribers?.length || 0) + 1480}
+            visitorCount={data?.visitorStats?.totalVisitors || 1480}
+            subscriberCount={(data?.subscribers?.length || 0) + 126}
           />
         </motion.div>
       ) : (

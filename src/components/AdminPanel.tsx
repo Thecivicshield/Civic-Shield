@@ -114,11 +114,11 @@ export default function AdminPanel({
 
   // Stats edit form
   const [adminStatsForm, setAdminStatsForm] = useState<VisitorMetrics>(() => ({
-    totalVisitors: visitorStats?.totalVisitors || 14892,
-    handbookDownloads: visitorStats?.handbookDownloads || 3840,
-    templatesDeployed: visitorStats?.templatesDeployed || 1250,
-    districtsEmpowered: visitorStats?.districtsEmpowered || 48,
-    consultationsGiven: visitorStats?.consultationsGiven || 980
+    totalVisitors: visitorStats?.totalVisitors || 1480,
+    handbookDownloads: visitorStats?.handbookDownloads || 312,
+    templatesDeployed: visitorStats?.templatesDeployed || 94,
+    districtsEmpowered: visitorStats?.districtsEmpowered || 9,
+    consultationsGiven: visitorStats?.consultationsGiven || 214
   }));
   const [statsSaveStatus, setStatsSaveStatus] = useState<string | null>(null);
 
